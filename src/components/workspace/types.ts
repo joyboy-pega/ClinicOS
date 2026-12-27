@@ -97,4 +97,21 @@ export type Subscription = {
   invoices: { id: string; invoiceNumber: string; amount: string; status: string; dueAt: string }[];
 };
 export type SubscriptionUsage = { branches: number; doctors: number; staff: number };
+export type OverviewReport = {
+  scope: string;
+  appointments: Record<string, number> | null;
+  patientsCount: number | null;
+  doctorsCount: number | null;
+  billing: {
+    invoiceCount: number;
+    billed: string;
+    collected: string;
+    refunded: string;
+    outstanding: string;
+  } | null;
+  staffOps: {
+    pendingLeaveRequests: number | null;
+    attendanceRecords: number | null;
+  } | null;
+};
 export type ApiResult = Record<string, unknown>;

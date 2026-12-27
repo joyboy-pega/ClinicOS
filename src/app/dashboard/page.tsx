@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
+import { BranchSwitcher } from "@/components/branch-switcher";
 import { ClinicWorkspace } from "@/components/clinic-workspace";
 import { OnboardingForm } from "@/components/onboarding-form";
 import { SignOutButton } from "@/components/sign-out-button";
+import { canAccessBranch } from "@/lib/rbac";
 import { getCurrentUser, getOrganizationMemberships } from "@/lib/tenant";
 
 const navigation = [
@@ -30,7 +32,7 @@ const sectionRoles: Record<string, string[]> = {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ section?: string }>;
+  searchParams: Promise<{ section?: string; branchId?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -56,13 +58,20 @@ export default async function DashboardPage({
 
   const visibleNavigation = navigation.filter(([, , key]) => sectionRoles[key]?.includes(membership.role));
   const section = visibleNavigation.find(([, , key]) => key === params.section)?.[2] ?? "overview";
-  const branch = membership.organization.branches[0];
+  const assignedBranchIds = membership.branchAccess.map((entry) => entry.branchId);
+  const accessibleBranches = membership.organization.branches.filter((candidate) =>
+    canAccessBranch(membership.role, candidate.id, assignedBranchIds),
+  );
+  const branch =
+    accessibleBranches.find((candidate) => candidate.id === params.branchId) ??
+    accessibleBranches[0];
+  const branchQuery = branch ? `&branchId=${encodeURIComponent(branch.id)}` : "";
   const initial = user.name.trim().charAt(0).toUpperCase() || "C";
 
   return (
     <main className="dashboard">
       <aside className="sidebar">
-        <a href="/dashboard" className="brand">
+        <a href={branch ? `/dashboard?branchId=${encodeURIComponent(branch.id)}` : "/dashboard"} className="brand">
           <span className="brand-mark">+</span>
           <span>ClinicOS</span>
         </a>
@@ -71,7 +80,7 @@ export default async function DashboardPage({
           {visibleNavigation.map(([icon, label, key]) => (
             <a
               className={`nav-item${key === section ? " active" : ""}`}
-              href={`/dashboard?section=${key}`}
+              href={`/dashboard?section=${key}${branchQuery}`}
               key={label}
             >
               <span className="nav-icon" aria-hidden="true">{icon}</span>
@@ -87,10 +96,14 @@ export default async function DashboardPage({
       </aside>
       <section className="workspace">
         <header className="topbar">
-          <span className="branch-picker">
-            <span aria-hidden="true">⌖</span>
-            {branch?.name ?? "Select a branch"}
-          </span>
+          <BranchSwitcher
+            branches={accessibleBranches.map((candidate) => ({
+              id: candidate.id,
+              name: candidate.name,
+            }))}
+            selectedBranchId={branch?.id ?? ""}
+            section={section}
+          />
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ color: "var(--muted)", fontSize: 12 }}>{user.name}</span>
             <span className="avatar" aria-label={user.name}>{initial}</span>

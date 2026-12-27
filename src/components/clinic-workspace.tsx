@@ -22,6 +22,7 @@ import type {
   LeaveRequest,
   MedicalDocument,
   Member,
+  OverviewReport,
   Patient,
   PatientMatch,
   Payment,
@@ -60,6 +61,7 @@ export function ClinicWorkspace({
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [subscriptionUsage, setSubscriptionUsage] = useState<SubscriptionUsage | null>(null);
+  const [overviewReport, setOverviewReport] = useState<OverviewReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const [notice, setNotice] = useState("");
@@ -96,7 +98,7 @@ export function ClinicWorkspace({
             setDoctors(doctorResult.doctors);
           }
         } else if (section === "overview") {
-          const [visitResult, patientResult, doctorResult, invoiceResult] = await Promise.all([
+          const [visitResult, patientResult, doctorResult, invoiceResult, reportResult] = await Promise.all([
             canSeeAppointments
               ? api<{ appointments: Appointment[] }>(`${base}/appointments${query}`)
               : Promise.resolve({ appointments: [] }),
@@ -109,12 +111,14 @@ export function ClinicWorkspace({
             canSeeInvoices
               ? api<{ invoices: Invoice[] }>(`${base}/invoices${query}`)
               : Promise.resolve({ invoices: [] }),
+            api<OverviewReport>(`${base}/reports/overview${query}`).catch(() => null),
           ]);
           if (active) {
             setAppointments(visitResult.appointments);
             setPatients(patientResult.patients);
             setDoctors(doctorResult.doctors);
             setInvoices(invoiceResult.invoices);
+            setOverviewReport(reportResult);
           }
         } else if (section === "consultations") {
           const [clinicalResult, patientResult, doctorResult] = await Promise.all([
@@ -553,6 +557,7 @@ export function ClinicWorkspace({
           patients={patients}
           doctors={doctors}
           invoices={invoices}
+          report={overviewReport}
         />
       )}
       {duplicatePatient && (

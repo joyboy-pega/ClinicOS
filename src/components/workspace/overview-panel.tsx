@@ -1,6 +1,6 @@
 "use client";
 
-import type { Appointment, Doctor, Invoice, Patient } from "./types";
+import type { Appointment, Doctor, Invoice, OverviewReport, Patient } from "./types";
 
 export function OverviewPanel({
   userName,
@@ -11,6 +11,7 @@ export function OverviewPanel({
   patients,
   doctors,
   invoices,
+  report,
 }: {
   userName: string;
   branchName: string;
@@ -20,14 +21,21 @@ export function OverviewPanel({
   patients: Patient[];
   doctors: Doctor[];
   invoices: Invoice[];
+  report: OverviewReport | null;
 }) {
+  const pendingInvoices = report?.billing
+    ? `₹${report.billing.outstanding}`
+    : canSeeInvoices
+      ? invoices.filter((invoice) => Number(invoice.outstanding) > 0).length
+      : "—";
+
   return (
     <>
       <section className="welcome-card">
         <div>
-          <p className="eyebrow">Your clinic workspace</p>
+          <p className="eyebrow">{branchName}</p>
           <h2>Good day, {userName.split(" ")[0]}.</h2>
-          <p>Operations snapshot for {branchName}.</p>
+          <p>Live operational snapshot for {branchName}.</p>
         </div>
         <span className="welcome-symbol" aria-hidden="true">✚</span>
       </section>
@@ -35,12 +43,9 @@ export function OverviewPanel({
       <section className="stat-grid" aria-label="Clinic summary">
         {[
           ["Upcoming visits", canSeeAppointments ? appointments.length : "—"],
-          ["Recent patients", canSeeAppointments ? patients.length : "—"],
-          [
-            "Pending invoices",
-            canSeeInvoices ? invoices.filter((invoice) => Number(invoice.outstanding) > 0).length : "—",
-          ],
-          ["Doctors", canSeeAppointments ? doctors.length : "—"],
+          ["Patients", report?.patientsCount ?? (canSeeAppointments ? patients.length : "—")],
+          [report?.billing ? "Outstanding balance" : "Pending invoices", pendingInvoices],
+          ["Doctors", report?.doctorsCount ?? (canSeeAppointments ? doctors.length : "—")],
         ].map(([label, count]) => (
           <article className="stat-card" key={label}>
             <span>{label}</span>
@@ -48,6 +53,36 @@ export function OverviewPanel({
           </article>
         ))}
       </section>
+      {(report?.billing || report?.staffOps) && (
+        <section className="stat-grid" aria-label="Operational metrics">
+          {report.billing && (
+            <>
+              <article className="stat-card">
+                <span>Collected revenue</span>
+                <strong>₹{report.billing.collected}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Refunded</span>
+                <strong>₹{report.billing.refunded}</strong>
+              </article>
+            </>
+          )}
+          {report.staffOps?.pendingLeaveRequests !== null &&
+            report.staffOps?.pendingLeaveRequests !== undefined && (
+              <article className="stat-card">
+                <span>Pending leave</span>
+                <strong>{report.staffOps.pendingLeaveRequests}</strong>
+              </article>
+            )}
+          {report.staffOps?.attendanceRecords !== null &&
+            report.staffOps?.attendanceRecords !== undefined && (
+              <article className="stat-card">
+                <span>Attendance logged</span>
+                <strong>{report.staffOps.attendanceRecords}</strong>
+              </article>
+            )}
+        </section>
+      )}
       <h2 className="section-title">Your day</h2>
       <section className="panel">
         {appointments.slice(0, 8).map((appointment) => (
