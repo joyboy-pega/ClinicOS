@@ -729,3 +729,17 @@ model SubscriptionWebhookEvent {
 
   @@unique([provider, eventId])
 }
+
+model OtpChallenge {
+  id         String    @id @default(cuid())
+  mobile     String
+  purpose    String    @default("PUBLIC_BOOKING")
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([mobile, purpose, createdAt])
+  @@index([expiresAt])
+}
