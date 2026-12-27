@@ -92,6 +92,7 @@ model Organization {
   attendance        AttendanceRecord[]
   attendanceDevices AttendanceDevice[]
   leaveRequests     LeaveRequest[]
+  invitations       StaffInvitation[]
   subscription      OrganizationSubscription?
   auditLogs         AuditLog[]
   notificationJobs  NotificationJob[]
@@ -135,6 +136,7 @@ model Branch {
   attendance        AttendanceRecord[]
   attendanceDevices AttendanceDevice[]
   leaveRequests     LeaveRequest[]
+  invitations       StaffInvitation[]
 
   @@unique([organizationId, name])
   @@index([organizationId])
@@ -643,6 +645,25 @@ model LeaveRequest {
 
   @@index([organizationId, branchId, status])
   @@index([staffId, startsAt])
+}
+
+model StaffInvitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  branchId       String
+  email          String
+  role           String
+  roleId         String?
+  tokenHash      String       @unique
+  invitedById    String
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, email])
+  @@index([expiresAt])
 }
 
 model SubscriptionPlan {

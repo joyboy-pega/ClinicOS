@@ -172,6 +172,33 @@ export function TeamPanel({
         </section>
       )}
       <section className="panel">
+        <h2 className="section-title">Invite a new team member</h2>
+        <p className="muted-copy">
+          Creates a 7-day hashed invitation link queued for email delivery.
+        </p>
+        <form
+          className="module-form module-form-wide"
+          onSubmit={(event) => {
+            const data = payload(event.currentTarget);
+            void onSubmit(event, `${base}/invitations`, "Staff invitation created.", {
+              body: { branchId, email: data.inviteEmail, role: data.role },
+            });
+          }}
+        >
+          {formField("Invite email", "inviteEmail", "email", true)}
+          <label className="field">
+            Role
+            <select name="role">
+              <option value="DOCTOR">Doctor</option>
+              <option value="RECEPTIONIST">Receptionist</option>
+              <option value="ACCOUNTANT">Accountant</option>
+              <option value="BRANCH_MANAGER">Branch manager</option>
+            </select>
+          </label>
+          <button className="primary-button" type="submit">Send invitation</button>
+        </form>
+      </section>
+      <section className="panel">
         <h2 className="section-title">Clinic members</h2>
         {members.map((member) => (
           <article className="list-row" key={member.id}>

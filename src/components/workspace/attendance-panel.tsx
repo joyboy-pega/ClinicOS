@@ -1,8 +1,8 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { localClinicTimeToIso } from "@/lib/branch-time";
-import { payload } from "./api-client";
+import { api, payload } from "./api-client";
 import { formField } from "./form-field";
 import type { AttendanceRecord, LeaveRequest } from "./types";
 
@@ -32,6 +32,30 @@ export function AttendancePanel({
     options?: { method?: string; body?: unknown },
   ) => Promise<void>;
 }) {
+  const [newDeviceSecret, setNewDeviceSecret] = useState("");
+  const [deviceError, setDeviceError] = useState("");
+  const canManageDevices = ["OWNER", "ORG_ADMIN", "BRANCH_MANAGER"].includes(role);
+
+  async function registerDevice(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDeviceError("");
+    const form = event.currentTarget;
+    const data = payload(form);
+    try {
+      const result = await api<{ device: { id: string; name: string }; secret: string }>(
+        `${base}/attendance/devices`,
+        {
+          method: "POST",
+          body: JSON.stringify({ branchId, provider: data.provider, name: data.name }),
+        },
+      );
+      form.reset();
+      setNewDeviceSecret(`Device ID: ${result.device.id} · Secret (copy once): ${result.secret}`);
+    } catch (cause) {
+      setDeviceError(cause instanceof Error ? cause.message : "Unable to register device.");
+    }
+  }
+
   return (
     <>
       <section className="panel">
@@ -126,6 +150,22 @@ export function AttendancePanel({
           {!leaveRequests.length && <p className="muted-copy">No leave requests.</p>}
         </section>
       </div>
+      {canManageDevices && (
+        <section className="panel">
+          <h2 className="section-title">Attendance devices</h2>
+          <p className="muted-copy">
+            Register biometric/RFID devices to push signed attendance events to{" "}
+            <code>/api/webhooks/attendance/&lt;deviceId&gt;</code>.
+          </p>
+          <form className="module-form module-form-wide" onSubmit={(event) => void registerDevice(event)}>
+            {formField("Provider (e.g. ZKTeco)", "provider", "text", true)}
+            {formField("Device name", "name", "text", true)}
+            <button className="primary-button" type="submit">Register device</button>
+          </form>
+          {deviceError && <p className="notice" role="alert">{deviceError}</p>}
+          {newDeviceSecret && <p className="success-notice" role="status">{newDeviceSecret}</p>}
+        </section>
+      )}
     </>
   );
 }
