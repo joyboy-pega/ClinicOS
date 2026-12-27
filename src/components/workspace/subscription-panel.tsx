@@ -22,6 +22,9 @@ export function SubscriptionPanel({
           {subscription.endsAt && (
             <p>Renewal or expiry: {new Date(subscription.endsAt).toLocaleDateString()}</p>
           )}
+          {subscription.graceEndsAt && (
+            <p>Grace period ends: {new Date(subscription.graceEndsAt).toLocaleDateString()}</p>
+          )}
         </div>
         <span className="status-pill">{subscription.status}</span>
       </section>
