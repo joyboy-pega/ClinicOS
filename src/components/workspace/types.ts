@@ -114,4 +114,17 @@ export type OverviewReport = {
     attendanceRecords: number | null;
   } | null;
 };
+export type ConsultationTemplate = {
+  id: string;
+  specialty: string;
+  name: string;
+  fields: { key: string; label: string; type: "text" | "number" | "textarea"; unit?: string }[];
+};
+export type FollowUpItem = {
+  id: string;
+  followUpAt: string;
+  diagnosis: string | null;
+  patient: { id: string; patientNumber: string; fullName: string; mobile: string | null };
+  doctor: { id: string; name: string };
+};
 export type ApiResult = Record<string, unknown>;

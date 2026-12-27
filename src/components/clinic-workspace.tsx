@@ -17,7 +17,9 @@ import type {
   Appointment,
   AttendanceRecord,
   Consultation,
+  ConsultationTemplate,
   Doctor,
+  FollowUpItem,
   Invoice,
   LeaveRequest,
   MedicalDocument,
@@ -53,6 +55,8 @@ export function ClinicWorkspace({
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [consultations, setConsultations] = useState<Consultation[]>([]);
+  const [templates, setTemplates] = useState<ConsultationTemplate[]>([]);
+  const [followUps, setFollowUps] = useState<FollowUpItem[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [documents, setDocuments] = useState<MedicalDocument[]>([]);
@@ -121,15 +125,24 @@ export function ClinicWorkspace({
             setOverviewReport(reportResult);
           }
         } else if (section === "consultations") {
-          const [clinicalResult, patientResult, doctorResult] = await Promise.all([
-            api<{ consultations: Consultation[] }>(`${base}/consultations${query}`),
-            api<{ patients: Patient[] }>(`${base}/patients${query}`),
-            api<{ doctors: Doctor[] }>(`${base}/doctors${query}`),
-          ]);
+          const [clinicalResult, patientResult, doctorResult, templateResult, followUpResult] =
+            await Promise.all([
+              api<{ consultations: Consultation[] }>(`${base}/consultations${query}`),
+              api<{ patients: Patient[] }>(`${base}/patients${query}`),
+              api<{ doctors: Doctor[] }>(`${base}/doctors${query}`),
+              api<{ templates: ConsultationTemplate[] }>(`${base}/consultation-templates`).catch(() => ({
+                templates: [],
+              })),
+              api<{ followUps: FollowUpItem[] }>(`${base}/follow-ups${query}`).catch(() => ({
+                followUps: [],
+              })),
+            ]);
           if (active) {
             setConsultations(clinicalResult.consultations);
             setPatients(patientResult.patients);
             setDoctors(doctorResult.doctors);
+            setTemplates(templateResult.templates);
+            setFollowUps(followUpResult.followUps);
           }
         } else if (section === "billing") {
           const [invoiceResult, patientResult] = await Promise.all([
@@ -497,6 +510,8 @@ export function ClinicWorkspace({
           patients={patients}
           doctors={doctors}
           consultations={consultations}
+          templates={templates}
+          followUps={followUps}
           onSubmit={submit}
           onUpdateConsultation={updateConsultation}
           onSavePrescription={savePrescription}

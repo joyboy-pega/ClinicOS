@@ -1,9 +1,9 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { payload } from "./api-client";
 import { formField } from "./form-field";
-import type { Consultation, Doctor, Patient } from "./types";
+import type { Consultation, ConsultationTemplate, Doctor, FollowUpItem, Patient } from "./types";
 
 export function ConsultationsPanel({
   base,
@@ -11,6 +11,8 @@ export function ConsultationsPanel({
   patients,
   doctors,
   consultations,
+  templates,
+  followUps,
   onSubmit,
   onUpdateConsultation,
   onSavePrescription,
@@ -20,6 +22,8 @@ export function ConsultationsPanel({
   patients: Patient[];
   doctors: Doctor[];
   consultations: Consultation[];
+  templates: ConsultationTemplate[];
+  followUps: FollowUpItem[];
   onSubmit: (
     event: FormEvent<HTMLFormElement>,
     path: string,
@@ -33,6 +37,9 @@ export function ConsultationsPanel({
   ) => Promise<void>;
   onSavePrescription: (event: FormEvent<HTMLFormElement>, consultationId: string) => Promise<void>;
 }) {
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const activeTemplate = templates.find((template) => template.id === selectedTemplateId) ?? null;
+
   return (
     <div className="workspace-grid">
       <section className="panel">
@@ -41,14 +48,27 @@ export function ConsultationsPanel({
           className="module-form"
           onSubmit={(event) => {
             const data = payload(event.currentTarget);
+            const vitals: Record<string, string> = {};
+            if (activeTemplate) {
+              for (const fieldDef of activeTemplate.fields) {
+                const raw = data[`vital_${fieldDef.key}`];
+                if (typeof raw === "string" && raw.trim()) {
+                  vitals[fieldDef.key] = raw.trim();
+                }
+              }
+            }
+            const followUpRaw = typeof data.followUpDate === "string" ? data.followUpDate : "";
             void onSubmit(event, `${base}/consultations`, "Consultation saved.", {
               body: {
                 branchId,
                 patientId: data.patientId,
                 doctorId: data.doctorId,
+                templateId: selectedTemplateId || undefined,
                 diagnosis: data.diagnosis,
                 symptoms: data.symptoms,
                 notes: data.notes,
+                ...(Object.keys(vitals).length ? { vitals } : {}),
+                ...(followUpRaw ? { followUpAt: new Date(`${followUpRaw}T09:00:00.000Z`).toISOString() } : {}),
               },
             });
           }}
@@ -75,14 +95,61 @@ export function ConsultationsPanel({
               ))}
             </select>
           </label>
+          {templates.length > 0 && (
+            <label className="field">
+              Specialty template
+              <select
+                value={selectedTemplateId}
+                onChange={(event) => setSelectedTemplateId(event.target.value)}
+              >
+                <option value="">Default (general notes)</option>
+                {templates.map((template) => (
+                  <option key={template.id} value={template.id}>
+                    {template.specialty} · {template.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {activeTemplate?.fields.map((fieldDef) => (
+            <label className="field" key={fieldDef.key}>
+              {fieldDef.label}{fieldDef.unit ? ` (${fieldDef.unit})` : ""}
+              {fieldDef.type === "textarea" ? (
+                <textarea name={`vital_${fieldDef.key}`} rows={2} />
+              ) : (
+                <input
+                  name={`vital_${fieldDef.key}`}
+                  type={fieldDef.type === "number" ? "number" : "text"}
+                  step={fieldDef.type === "number" ? "0.1" : undefined}
+                />
+              )}
+            </label>
+          ))}
           {formField("Symptoms", "symptoms")}
           {formField("Diagnosis", "diagnosis")}
+          {formField("Follow-up date (optional)", "followUpDate", "date")}
           <label className="field">
             Clinical notes
             <textarea name="notes" rows={4} />
           </label>
           <button className="primary-button" type="submit">Save consultation</button>
         </form>
+        {followUps.length > 0 && (
+          <div className="refund-queue">
+            <h3>Upcoming follow-ups</h3>
+            {followUps.map((followUp) => (
+              <article className="list-row" key={followUp.id}>
+                <div>
+                  <strong>{followUp.patient.fullName}</strong>
+                  <span>{followUp.doctor.name} · {followUp.diagnosis || "Follow-up visit"}</span>
+                </div>
+                <span className="status-pill">
+                  {new Date(followUp.followUpAt).toLocaleDateString()}
+                </span>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
       <section className="panel">
         <h2 className="section-title">Recent consultations</h2>
@@ -94,6 +161,7 @@ export function ConsultationsPanel({
                   <strong>{item.patient.fullName}</strong>
                   <span>
                     {item.doctor.name} · {new Date(item.createdAt).toLocaleDateString()}
+                    {item.followUpAt ? ` · Follow-up ${new Date(item.followUpAt).toLocaleDateString()}` : ""}
                   </span>
                 </div>
                 <span className="status-pill">{item.status}</span>
