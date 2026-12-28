@@ -52,11 +52,16 @@ export function PatientsPanel({
         </form>
       </section>
       <section className="panel">
-        <h2 className="section-title">Patient records</h2>
+        <div className="panel-header">
+          <h2 className="section-title">Patient records</h2>
+          <span className="muted-copy tabular-nums">{patients.length} shown</span>
+        </div>
         <form className="search-form" onSubmit={(event) => event.preventDefault()}>
           <label className="field">
             Search name, patient number, or mobile
             <input
+              type="search"
+              placeholder="e.g. PT-00001 or Rohan"
               aria-label="Search patient records"
               value={patientSearch}
               onChange={(event) => onSearchChange(event.target.value)}
@@ -64,7 +69,7 @@ export function PatientsPanel({
           </label>
         </form>
         {patients.length ? (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Patient directory" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -78,9 +83,14 @@ export function PatientsPanel({
                   <tr key={patient.id}>
                     <td>
                       <strong>{patient.fullName}</strong>
-                      <small>{patient.patientNumber}</small>
+                      <small>
+                        <span className="code-chip">{patient.patientNumber}</span>
+                      </small>
                     </td>
-                    <td>{patient.mobile || patient.email || "—"}</td>
+                    <td>
+                      <span>{patient.mobile || "—"}</span>
+                      {patient.email && <small>{patient.email}</small>}
+                    </td>
                     <td>
                       <details className="consent-details">
                         <summary>Notification preferences</summary>
@@ -143,7 +153,10 @@ export function PatientsPanel({
             </table>
           </div>
         ) : (
-          <p className="muted-copy">No patients registered at this branch yet.</p>
+          <div className="empty-state">
+            <strong>No matching patients</strong>
+            <span>Try a different search or register a new patient record.</span>
+          </div>
         )}
       </section>
     </div>
