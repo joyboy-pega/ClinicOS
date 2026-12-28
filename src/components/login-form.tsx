@@ -3,7 +3,9 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { AlertIcon, CheckIcon } from "@/components/workspace/icons";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function LoginForm() {
   const router = useRouter();
@@ -84,11 +86,11 @@ export function LoginForm() {
           ? "Enter your details to open your clinic workspace."
           : "Use your work email to register your clinic owner account."}
       </p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} className="grid gap-3">
         {mode === "signup" && (
-          <label className="field">
+          <label className="grid gap-1 text-xs font-semibold text-[#324946]">
             Full name
-            <input
+            <Input
               name="name"
               autoComplete="name"
               placeholder="Dr. Ananya Rao"
@@ -97,9 +99,9 @@ export function LoginForm() {
             />
           </label>
         )}
-        <label className="field">
+        <label className="grid gap-1 text-xs font-semibold text-[#324946]">
           Work email
-          <input
+          <Input
             name="email"
             type="email"
             autoComplete="email"
@@ -110,9 +112,9 @@ export function LoginForm() {
             onChange={(event) => setEmail(event.target.value)}
           />
         </label>
-        <label className="field">
+        <label className="grid gap-1 text-xs font-semibold text-[#324946]">
           Password
-          <input
+          <Input
             name="password"
             type="password"
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
@@ -124,28 +126,16 @@ export function LoginForm() {
             onChange={(event) => setPassword(event.target.value)}
           />
           {mode === "signup" && (
-            <span className="field-hint">Use at least 12 characters for account security.</span>
+            <span className="text-[11px] font-normal text-[#536664]">
+              Use at least 12 characters for account security.
+            </span>
           )}
         </label>
-        {error && (
-          <div className="notice" role="alert">
-            <span className="notice-content">
-              <AlertIcon />
-              <span>{error}</span>
-            </span>
-          </div>
-        )}
-        {message && (
-          <div className="success-notice" role="status">
-            <span className="notice-content">
-              <CheckIcon />
-              <span>{message}</span>
-            </span>
-          </div>
-        )}
-        <button className="primary-button" type="submit" disabled={busy}>
+        {error && <Alert variant="danger" role="alert">{error}</Alert>}
+        {message && <Alert variant="success" role="status">{message}</Alert>}
+        <Button type="submit" disabled={busy} className="mt-1 w-full">
           {busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace" : "Create account"}
-        </button>
+        </Button>
       </form>
       {showDevCreds && mode === "signin" && (
         <div className="demo-creds-box">
@@ -160,9 +150,11 @@ export function LoginForm() {
             <span>Password</span>
             <code>ClinicOS@2026!</code>
           </div>
-          <button
+          <Button
             type="button"
-            className="demo-fill-btn"
+            variant="outline"
+            size="sm"
+            className="mt-2.5 w-full"
             onClick={() => {
               setEmail("admin@clinicos.local");
               setPassword("ClinicOS@2026!");
@@ -170,7 +162,7 @@ export function LoginForm() {
             }}
           >
             Use demo credentials
-          </button>
+          </Button>
         </div>
       )}
       <p className="auth-toggle">
