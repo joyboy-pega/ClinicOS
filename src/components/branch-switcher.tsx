@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { BuildingIcon, ChevronDownIcon } from "@/components/workspace/icons";
 
 export function BranchSwitcher({
   branches,
@@ -16,30 +17,23 @@ export function BranchSwitcher({
   if (branches.length <= 1) {
     return (
       <span className="branch-picker">
-        <span aria-hidden="true">⌖</span>
-        {branches[0]?.name ?? "Select a branch"}
+        <BuildingIcon />
+        <span>{branches[0]?.name ?? "Select a branch"}</span>
       </span>
     );
   }
 
   return (
     <label className="branch-picker" aria-label="Active branch">
-      <span aria-hidden="true">⌖</span>
+      <BuildingIcon />
       <select
+        className="branch-select"
         value={selectedBranchId}
         onChange={(event) => {
           const nextBranchId = event.target.value;
           router.push(
             `/dashboard?section=${encodeURIComponent(section)}&branchId=${encodeURIComponent(nextBranchId)}`,
           );
-        }}
-        style={{
-          border: 0,
-          background: "transparent",
-          color: "inherit",
-          fontWeight: 600,
-          cursor: "pointer",
-          outline: "none",
         }}
       >
         {branches.map((branch) => (
@@ -48,6 +42,7 @@ export function BranchSwitcher({
           </option>
         ))}
       </select>
+      <ChevronDownIcon className="branch-chevron" />
     </label>
   );
 }
