@@ -143,6 +143,26 @@ export function PublicBooking({ slug }: { slug: string }) {
       </p>
       {error && <Alert variant="danger" role="alert" className="mb-3">{error}</Alert>}
       {notice && <Alert variant="success" role="status" className="mb-3">{notice}</Alert>}
+      {!clinic && !error && (
+        <Card aria-live="polite" aria-busy="true">
+          <CardHeader>
+            <div className="h-4 w-48 animate-pulse rounded bg-[#e8efed]" />
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="h-9 animate-pulse rounded-md bg-[#f1f5f4]" />
+              <div className="h-9 animate-pulse rounded-md bg-[#f1f5f4]" />
+              <div className="h-9 animate-pulse rounded-md bg-[#f1f5f4]" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-7 w-16 animate-pulse rounded-md bg-[#e8efed]" />
+              ))}
+            </div>
+            <div className="h-9 w-full animate-pulse rounded-md bg-[#e8efed]" />
+          </CardContent>
+        </Card>
+      )}
       {clinic && (
         <Card>
           <CardHeader>
