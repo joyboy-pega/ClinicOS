@@ -1,6 +1,10 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { payload } from "./api-client";
 import { formField } from "./form-field";
 import type { Patient } from "./types";
@@ -29,69 +33,73 @@ export function PatientsPanel({
 }) {
   return (
     <div className="workspace-grid">
-      <section className="panel">
-        <h2 className="section-title">Register a patient</h2>
-        <form
-          className="module-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void onCreatePatient({ ...payload(event.currentTarget), branchId });
-          }}
-        >
-          {formField("Full name", "fullName", "text", true)}
-          {formField("Mobile", "mobile", "tel")}
-          {formField("Email", "email", "email")}
-          {formField("Date of birth", "dateOfBirth", "date")}
-          <label className="check-field">
-            <input name="allowSmsNotifications" type="checkbox" value="true" /> SMS reminders consent
-          </label>
-          <label className="check-field">
-            <input name="allowEmailNotifications" type="checkbox" value="true" /> Email notifications consent
-          </label>
-          <button className="primary-button" type="submit">Create patient record</button>
-        </form>
-      </section>
-      <section className="panel">
-        <div className="panel-header">
-          <h2 className="section-title">Patient records</h2>
+      <Card>
+        <CardHeader>
+          <CardTitle>Register a patient</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            className="module-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void onCreatePatient({ ...payload(event.currentTarget), branchId });
+            }}
+          >
+            {formField("Full name", "fullName", "text", true)}
+            {formField("Mobile", "mobile", "tel")}
+            {formField("Email", "email", "email")}
+            {formField("Date of birth", "dateOfBirth", "date")}
+            <label className="check-field">
+              <input name="allowSmsNotifications" type="checkbox" value="true" /> SMS reminders consent
+            </label>
+            <label className="check-field">
+              <input name="allowEmailNotifications" type="checkbox" value="true" /> Email notifications consent
+            </label>
+            <Button type="submit" className="mt-2 w-full">Create patient record</Button>
+          </form>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Patient records</CardTitle>
           <span className="muted-copy tabular-nums">{patients.length} shown</span>
-        </div>
-        <form className="search-form" onSubmit={(event) => event.preventDefault()}>
-          <label className="field">
-            Search name, patient number, or mobile
-            <input
-              type="search"
-              placeholder="e.g. PT-00001 or Rohan"
-              aria-label="Search patient records"
-              value={patientSearch}
-              onChange={(event) => onSearchChange(event.target.value)}
-            />
-          </label>
-        </form>
-        {patients.length ? (
-          <div className="table-wrap" role="region" aria-label="Patient directory" tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Patient</th>
-                  <th>Contact</th>
-                  <th>Preferences</th>
-                </tr>
-              </thead>
-              <tbody>
+        </CardHeader>
+        <CardContent>
+          <form className="search-form" onSubmit={(event) => event.preventDefault()}>
+            <label className="grid gap-1 text-xs font-semibold text-[#324946]">
+              Search name, patient number, or mobile
+              <Input
+                type="search"
+                placeholder="e.g. PT-00001 or Rohan"
+                aria-label="Search patient records"
+                value={patientSearch}
+                onChange={(event) => onSearchChange(event.target.value)}
+              />
+            </label>
+          </form>
+          {patients.length ? (
+            <Table label="Patient directory">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Patient</TableHead>
+                  <TableHead>Contact</TableHead>
+                  <TableHead>Preferences</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {patients.map((patient) => (
-                  <tr key={patient.id}>
-                    <td>
+                  <TableRow key={patient.id}>
+                    <TableCell>
                       <strong>{patient.fullName}</strong>
                       <small>
                         <span className="code-chip">{patient.patientNumber}</span>
                       </small>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <span>{patient.mobile || "—"}</span>
                       {patient.email && <small>{patient.email}</small>}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <details className="consent-details">
                         <summary>Notification preferences</summary>
                         <form
@@ -141,24 +149,24 @@ export function PatientsPanel({
                             />{" "}
                             WhatsApp
                           </label>
-                          <button className="small-button secondary-button" type="submit">
+                          <Button variant="outline" size="xs" type="submit" className="mt-1">
                             Save preferences
-                          </button>
+                          </Button>
                         </form>
                       </details>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="empty-state">
-            <strong>No matching patients</strong>
-            <span>Try a different search or register a new patient record.</span>
-          </div>
-        )}
-      </section>
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="empty-state">
+              <strong>No matching patients</strong>
+              <span>Try a different search or register a new patient record.</span>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
