@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { localClinicTimeToIso } from "@/lib/branch-time";
 import { api, payload } from "./api-client";
 import { formField } from "./form-field";
+import { StatusPill } from "./status-pill";
 import type { AttendanceRecord, LeaveRequest } from "./types";
 
 export function AttendancePanel({
@@ -120,31 +121,34 @@ export function AttendancePanel({
           {leaveRequests.map((request) => (
             <article className="list-row" key={request.id}>
               <div>
-                <strong>{request.staff.name} · {request.status}</strong>
+                <strong>{request.staff.name}</strong>
                 <span>
                   {new Date(request.startsAt).toLocaleDateString()} –{" "}
-                  {new Date(request.endsAt).toLocaleDateString()}
+                  {new Date(request.endsAt).toLocaleDateString()} · {request.reason}
                 </span>
               </div>
-              {request.status === "PENDING" &&
-                ["OWNER", "ORG_ADMIN", "BRANCH_MANAGER"].includes(role) && (
-                  <div>
-                    <button
-                      className="small-button"
-                      type="button"
-                      onClick={() => void onReviewLeave(request.id, "APPROVED")}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      className="small-button secondary-button"
-                      type="button"
-                      onClick={() => void onReviewLeave(request.id, "REJECTED")}
-                    >
-                      Reject
-                    </button>
-                  </div>
-                )}
+              <div className="button-group">
+                <StatusPill status={request.status} />
+                {request.status === "PENDING" &&
+                  ["OWNER", "ORG_ADMIN", "BRANCH_MANAGER"].includes(role) && (
+                    <>
+                      <button
+                        className="small-button"
+                        type="button"
+                        onClick={() => void onReviewLeave(request.id, "APPROVED")}
+                      >
+                        Approve
+                      </button>
+                      <button
+                        className="small-button secondary-button"
+                        type="button"
+                        onClick={() => void onReviewLeave(request.id, "REJECTED")}
+                      >
+                        Reject
+                      </button>
+                    </>
+                  )}
+              </div>
             </article>
           ))}
           {!leaveRequests.length && <p className="muted-copy">No leave requests.</p>}
