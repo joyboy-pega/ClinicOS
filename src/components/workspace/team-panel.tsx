@@ -187,16 +187,16 @@ export function TeamPanel({
                 Until
                 <Input name="availabilityEnd" type="time" defaultValue="17:00" required />
               </label>
-              <div className="weekday-list">
+              <div className="weekday-list" role="group" aria-label="Working days">
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => (
-                  <label className="check-field" key={day}>
+                  <label className="weekday-pill" key={day}>
                     <input
                       type="checkbox"
                       name="weekday"
                       value={index}
                       defaultChecked={index > 0 && index < 6}
                     />
-                    {day}
+                    <span>{day}</span>
                   </label>
                 ))}
               </div>
