@@ -159,10 +159,9 @@ a {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--teal);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(11, 107, 100, 0.28);
 }
 
 .brand-mark svg {
@@ -201,18 +200,11 @@ a {
 }
 
 .auth-story {
-  position: relative;
-  overflow: hidden;
   padding: 40px clamp(32px, 6vw, 88px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: var(--teal-deep);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    radial-gradient(ellipse at 18% 85%, rgba(27, 148, 134, 0.28), transparent 55%);
-  background-size: 40px 40px, 40px 40px, 100% 100%;
+  background: var(--teal-deep);
   color: var(--ink-inverse);
 }
 
@@ -599,13 +591,11 @@ table select:focus {
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  box-shadow: 0 1px 2px rgba(7, 82, 76, 0.24);
-  transition: background-color 140ms var(--ease-out), transform 100ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out);
 }
 
 .primary-button:hover:not(:disabled) {
   background: var(--teal-dark);
-  box-shadow: 0 4px 12px rgba(7, 82, 76, 0.22);
 }
 
 .primary-button:active:not(:disabled) {
@@ -884,8 +874,7 @@ table select:focus {
   gap: 16px;
   padding: 0 32px;
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
+  background: var(--bg-surface);
 }
 
 .topbar-right {
@@ -1094,42 +1083,33 @@ table select:focus {
    ============================================================================ */
 
 .welcome-card {
-  position: relative;
-  overflow: hidden;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 32px;
-  border: 1px solid #134a45;
-  border-radius: var(--radius-xl);
-  background-color: var(--teal-deep);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    radial-gradient(ellipse at 92% 20%, rgba(45, 169, 152, 0.25), transparent 52%);
-  background-size: 28px 28px, 28px 28px, 100% 100%;
-  color: var(--ink-inverse);
-  box-shadow: var(--shadow-sm);
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 .welcome-card .eyebrow {
-  color: #87ded0;
-  margin-bottom: 8px;
+  color: var(--teal);
+  margin-bottom: 6px;
 }
 
 .welcome-card h2 {
   margin: 0;
-  color: #ffffff;
-  font-size: clamp(22px, 2.5vw, 28px);
+  color: var(--ink);
+  font-size: clamp(21px, 2.2vw, 25px);
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.2;
 }
 
 .welcome-card p {
-  margin: 8px 0 0;
-  color: var(--ink-inverse-muted);
+  margin: 6px 0 0;
+  color: var(--muted);
   font-size: 13.5px;
   max-width: 56ch;
 }
@@ -1137,26 +1117,22 @@ table select:focus {
 .welcome-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 8px;
+  margin-top: 18px;
 }
 
 .hero-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 13px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 100ms var(--ease-out);
-}
-
-.hero-btn:active {
-  transform: translateY(1px);
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 
 .hero-btn svg {
@@ -1165,57 +1141,42 @@ table select:focus {
 }
 
 .hero-btn-primary {
-  background: #ffffff;
-  color: var(--teal-deep);
+  background: var(--teal);
+  color: #ffffff;
 }
 
 .hero-btn-primary:hover {
-  background: #e9f6f3;
+  background: var(--teal-dark);
 }
 
 .hero-btn-ghost {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f0faf8;
+  border-color: var(--line-strong);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
 }
 
 .hero-btn-ghost:hover {
-  border-color: rgba(255, 255, 255, 0.44);
-  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--teal);
+  background: var(--mint);
+  color: var(--teal-dark);
 }
 
 .welcome-meta {
   display: grid;
   justify-items: end;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .welcome-date-chip {
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #e4f3f0;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-subtle);
+  color: var(--ink-secondary);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-}
-
-.welcome-symbol {
-  width: 72px;
-  height: 72px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(135, 222, 208, 0.3);
-  border-radius: 50%;
-  background: rgba(135, 222, 208, 0.08);
-  color: #87ded0;
-}
-
-.welcome-symbol svg {
-  width: 30px;
-  height: 30px;
 }
 
 .stat-grid {
@@ -1237,14 +1198,6 @@ table select:focus {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-xs);
-  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out);
-}
-
-.stat-card:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
 }
 
 .stat-card-top {
@@ -1709,9 +1662,8 @@ table select {
 
 .skeleton-block {
   border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, #e8efed 25%, #f4f8f7 50%, #e8efed 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  background: var(--bg-surface-muted);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
 
 .skeleton-hero {
@@ -1726,12 +1678,13 @@ table select {
   height: 220px;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
+@keyframes skeleton-pulse {
+  0%,
   100% {
-    background-position: -200% 0;
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
   }
 }
 
