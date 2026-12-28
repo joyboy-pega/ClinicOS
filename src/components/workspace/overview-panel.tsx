@@ -1,10 +1,26 @@
 "use client";
 
+import Link from "next/link";
+import {
+  ArrowRightIcon,
+  BillingIcon,
+  CalendarIcon,
+  CheckIcon,
+  ClockIcon,
+  PatientsIcon,
+  PlusIcon,
+  PulseIcon,
+  StethoscopeIcon,
+  WalletIcon,
+} from "./icons";
+import { formatStatusLabel, StatusPill } from "./status-pill";
 import type { Appointment, Doctor, Invoice, OverviewReport, Patient } from "./types";
 
 export function OverviewPanel({
   userName,
+  branchId,
   branchName,
+  role,
   canSeeAppointments,
   canSeeInvoices,
   appointments,
@@ -14,7 +30,9 @@ export function OverviewPanel({
   report,
 }: {
   userName: string;
+  branchId: string;
   branchName: string;
+  role: string;
   canSeeAppointments: boolean;
   canSeeInvoices: boolean;
   appointments: Appointment[];
@@ -23,11 +41,21 @@ export function OverviewPanel({
   invoices: Invoice[];
   report: OverviewReport | null;
 }) {
+  const branchQuery = branchId ? `&branchId=${encodeURIComponent(branchId)}` : "";
   const pendingInvoices = report?.billing
     ? `₹${report.billing.outstanding}`
     : canSeeInvoices
-      ? invoices.filter((invoice) => Number(invoice.outstanding) > 0).length
+      ? String(invoices.filter((invoice) => Number(invoice.outstanding) > 0).length)
       : "—";
+
+  const statusEntries = report?.appointments ? Object.entries(report.appointments) : [];
+  const totalStatusCount = statusEntries.reduce((sum, [, count]) => sum + count, 0);
+  const canCreatePatient = ["OWNER", "ORG_ADMIN", "BRANCH_MANAGER", "RECEPTIONIST"].includes(role);
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 
   return (
     <>
@@ -35,73 +63,204 @@ export function OverviewPanel({
         <div>
           <p className="eyebrow">{branchName}</p>
           <h2>Good day, {userName.split(" ")[0]}.</h2>
-          <p>Live operational snapshot for {branchName}.</p>
+          <p>
+            Live operational snapshot for {branchName} — track visits, billing,
+            and clinical follow-through without switching tabs.
+          </p>
+          <div className="welcome-actions">
+            {canSeeAppointments && (
+              <Link
+                className="hero-btn hero-btn-primary"
+                href={`/dashboard?section=appointments${branchQuery}`}
+              >
+                <PlusIcon />
+                <span>Book appointment</span>
+              </Link>
+            )}
+            {canCreatePatient && (
+              <Link
+                className="hero-btn hero-btn-ghost"
+                href={`/dashboard?section=patients${branchQuery}`}
+              >
+                <PatientsIcon />
+                <span>Register patient</span>
+              </Link>
+            )}
+            {canSeeInvoices && (
+              <Link
+                className="hero-btn hero-btn-ghost"
+                href={`/dashboard?section=billing${branchQuery}`}
+              >
+                <BillingIcon />
+                <span>View billing</span>
+              </Link>
+            )}
+          </div>
         </div>
-        <span className="welcome-symbol" aria-hidden="true">✚</span>
+        <div className="welcome-meta">
+          <span className="welcome-date-chip">{todayLabel}</span>
+          <span className="welcome-symbol" aria-hidden="true">
+            <PulseIcon />
+          </span>
+        </div>
       </section>
+
       <h2 className="section-title">Today at a glance</h2>
       <section className="stat-grid" aria-label="Clinic summary">
-        {[
-          ["Upcoming visits", canSeeAppointments ? appointments.length : "—"],
-          ["Patients", report?.patientsCount ?? (canSeeAppointments ? patients.length : "—")],
-          [report?.billing ? "Outstanding balance" : "Pending invoices", pendingInvoices],
-          ["Doctors", report?.doctorsCount ?? (canSeeAppointments ? doctors.length : "—")],
-        ].map(([label, count]) => (
-          <article className="stat-card" key={label}>
-            <span>{label}</span>
-            <strong>{count}</strong>
-          </article>
-        ))}
+        <article className="stat-card">
+          <div className="stat-card-top">
+            <span className="stat-card-label">Upcoming visits</span>
+            <span className="stat-card-icon"><CalendarIcon /></span>
+          </div>
+          <strong>{canSeeAppointments ? appointments.length : "—"}</strong>
+          <small>Scheduled & active at branch</small>
+        </article>
+        <article className="stat-card">
+          <div className="stat-card-top">
+            <span className="stat-card-label">Patients</span>
+            <span className="stat-card-icon"><PatientsIcon /></span>
+          </div>
+          <strong>{report?.patientsCount ?? (canSeeAppointments ? patients.length : "—")}</strong>
+          <small>Active records in branch</small>
+        </article>
+        <article className="stat-card stat-card-accent-warn">
+          <div className="stat-card-top">
+            <span className="stat-card-label">
+              {report?.billing ? "Outstanding balance" : "Pending invoices"}
+            </span>
+            <span className="stat-card-icon"><WalletIcon /></span>
+          </div>
+          <strong>{pendingInvoices}</strong>
+          <small>{report?.billing ? `${report.billing.invoiceCount} total invoices` : "Unpaid items"}</small>
+        </article>
+        <article className="stat-card">
+          <div className="stat-card-top">
+            <span className="stat-card-label">Doctors</span>
+            <span className="stat-card-icon"><StethoscopeIcon /></span>
+          </div>
+          <strong>{report?.doctorsCount ?? (canSeeAppointments ? doctors.length : "—")}</strong>
+          <small>Active practitioners</small>
+        </article>
       </section>
+
       {(report?.billing || report?.staffOps) && (
         <section className="stat-grid" aria-label="Operational metrics">
           {report.billing && (
             <>
-              <article className="stat-card">
-                <span>Collected revenue</span>
+              <article className="stat-card stat-card-accent-ok">
+                <div className="stat-card-top">
+                  <span className="stat-card-label">Collected revenue</span>
+                  <span className="stat-card-icon"><CheckIcon /></span>
+                </div>
                 <strong>₹{report.billing.collected}</strong>
+                <small>Billed ₹{report.billing.billed}</small>
               </article>
-              <article className="stat-card">
-                <span>Refunded</span>
+              <article className="stat-card stat-card-accent-danger">
+                <div className="stat-card-top">
+                  <span className="stat-card-label">Refunded</span>
+                  <span className="stat-card-icon"><BillingIcon /></span>
+                </div>
                 <strong>₹{report.billing.refunded}</strong>
+                <small>Processed refunds</small>
               </article>
             </>
           )}
           {report.staffOps?.pendingLeaveRequests !== null &&
             report.staffOps?.pendingLeaveRequests !== undefined && (
-              <article className="stat-card">
-                <span>Pending leave</span>
+              <article className="stat-card stat-card-accent-warn">
+                <div className="stat-card-top">
+                  <span className="stat-card-label">Pending leave</span>
+                  <span className="stat-card-icon"><CalendarIcon /></span>
+                </div>
                 <strong>{report.staffOps.pendingLeaveRequests}</strong>
+                <small>Awaiting review</small>
               </article>
             )}
           {report.staffOps?.attendanceRecords !== null &&
             report.staffOps?.attendanceRecords !== undefined && (
               <article className="stat-card">
-                <span>Attendance logged</span>
+                <div className="stat-card-top">
+                  <span className="stat-card-label">Attendance logged</span>
+                  <span className="stat-card-icon"><ClockIcon /></span>
+                </div>
                 <strong>{report.staffOps.attendanceRecords}</strong>
+                <small>Check-ins recorded</small>
               </article>
             )}
         </section>
       )}
-      <h2 className="section-title">Your day</h2>
-      <section className="panel">
-        {appointments.slice(0, 8).map((appointment) => (
-          <article className="list-row" key={appointment.id}>
-            <div>
-              <strong>
-                {new Date(appointment.startsAt).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}{" "}
-                · {appointment.patient.fullName}
-              </strong>
-              <span>{appointment.doctor.name}</span>
+
+      <div className="overview-split">
+        <section className="panel">
+          <div className="panel-header">
+            <h2 className="section-title">Schedule queue</h2>
+            {canSeeAppointments && (
+              <Link
+                className="panel-link"
+                href={`/dashboard?section=appointments${branchQuery}`}
+              >
+                <span>Open schedule</span>
+                <ArrowRightIcon />
+              </Link>
+            )}
+          </div>
+          {appointments.length ? (
+            appointments.slice(0, 8).map((appointment) => (
+              <article className="schedule-row" key={appointment.id}>
+                <div className="schedule-left">
+                  <span className="schedule-time">
+                    {new Date(appointment.startsAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                  <div className="schedule-info">
+                    <strong>{appointment.patient.fullName}</strong>
+                    <span>
+                      {appointment.doctor.name}
+                      {appointment.doctor.specialization ? ` · ${appointment.doctor.specialization}` : ""}
+                    </span>
+                  </div>
+                </div>
+                <StatusPill status={appointment.status} />
+              </article>
+            ))
+          ) : (
+            <div className="empty-state">
+              <strong>No upcoming visits</strong>
+              <span>Booked appointments at {branchName} will appear here.</span>
             </div>
-            <span className="status-pill">{appointment.status.replaceAll("_", " ")}</span>
-          </article>
-        ))}
-        {!appointments.length && <p className="muted-copy">No upcoming appointments at this branch.</p>}
-      </section>
+          )}
+        </section>
+
+        <section className="panel">
+          <div className="panel-header">
+            <h2 className="section-title">Visit breakdown</h2>
+          </div>
+          {statusEntries.length ? (
+            <div className="status-bar-list">
+              {statusEntries.map(([status, count]) => {
+                const pct = totalStatusCount ? Math.round((count / totalStatusCount) * 100) : 0;
+                return (
+                  <div className="status-bar-row" key={status}>
+                    <div className="status-bar-meta">
+                      <span>{formatStatusLabel(status)}</span>
+                      <strong>
+                        {count} <span style={{ color: "var(--muted)", fontWeight: 400 }}>({pct}%)</span>
+                      </strong>
+                    </div>
+                    <div className="status-bar-track" aria-hidden="true">
+                      <div className="status-bar-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="muted-copy">No appointment status metrics yet for this branch.</p>
+          )}
+        </section>
+      </div>
     </>
   );
 }
