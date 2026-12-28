@@ -12,35 +12,45 @@ export function formField(
   extra?: ReactNode,
   options?: { placeholder?: string; min?: number | string; max?: number | string; autoComplete?: string },
 ) {
-  return (
-    <label className="field" key={name}>
-      <span>
-        {label}
-        {required && (
-          <span aria-hidden="true" className="ml-0.5 text-[#cc4438]">
-            *
-          </span>
-        )}
-      </span>
-      {type === "date" ? (
+  const labelText = (
+    <span>
+      {label}
+      {required && (
+        <span aria-hidden="true" className="ml-0.5 text-[#cc4438]">
+          *
+        </span>
+      )}
+    </span>
+  );
+
+  if (type === "date") {
+    return (
+      <div className="field" key={name}>
+        {labelText}
         <DatePickerInput
           name={name}
           required={required}
           placeholder={options?.placeholder ?? "Select date"}
           ariaLabel={label}
         />
-      ) : (
-        <Input
-          name={name}
-          type={type}
-          required={required}
-          step={type === "number" ? "0.01" : undefined}
-          placeholder={options?.placeholder}
-          min={options?.min}
-          max={options?.max}
-          autoComplete={options?.autoComplete}
-        />
-      )}
+        {extra}
+      </div>
+    );
+  }
+
+  return (
+    <label className="field" key={name}>
+      {labelText}
+      <Input
+        name={name}
+        type={type}
+        required={required}
+        step={type === "number" ? "0.01" : undefined}
+        placeholder={options?.placeholder}
+        min={options?.min}
+        max={options?.max}
+        autoComplete={options?.autoComplete}
+      />
       {extra}
     </label>
   );
