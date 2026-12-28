@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Calendar, Eye, Mail, MapPin, Phone, ShieldCheck, User, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowUpRight, Calendar, Eye, Mail, MapPin, Phone, ShieldCheck, User, X } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -133,16 +135,15 @@ export function PatientsPanel({
                       className={selectedId === patient.id ? "bg-[#eef6f4]" : undefined}
                     >
                       <TableCell>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedId(patient.id)}
-                          className="cursor-pointer text-left"
+                        <Link
+                          href={`/dashboard/patients/${encodeURIComponent(patient.id)}?branchId=${encodeURIComponent(branchId)}`}
+                          className="group inline-block"
                         >
-                          <strong className="hover:text-[#0b6b64]">{patient.fullName}</strong>
+                          <strong className="group-hover:text-[#0b6b64]">{patient.fullName}</strong>
                           <small>
                             <span className="code-chip">{patient.patientNumber}</span>
                           </small>
-                        </button>
+                        </Link>
                       </TableCell>
                       <TableCell>
                         <span className="tabular-nums">{patient.mobile || "—"}</span>
@@ -157,14 +158,23 @@ export function PatientsPanel({
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          size="xs"
-                          variant={selectedId === patient.id ? "default" : "outline"}
-                          onClick={() => setSelectedId(patient.id)}
-                        >
-                          <Eye className="h-3 w-3" />
-                          <span>View info</span>
-                        </Button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <Link
+                            href={`/dashboard/patients/${encodeURIComponent(patient.id)}?branchId=${encodeURIComponent(branchId)}`}
+                            className={cn(buttonVariants({ variant: "default", size: "xs" }))}
+                          >
+                            <span>Open profile</span>
+                            <ArrowUpRight className="h-3 w-3" />
+                          </Link>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            aria-label={`Quick view ${patient.fullName}`}
+                            onClick={() => setSelectedId(patient.id)}
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -197,6 +207,13 @@ export function PatientsPanel({
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                <Link
+                  href={`/dashboard/patients/${encodeURIComponent(selectedPatient.id)}?branchId=${encodeURIComponent(branchId)}`}
+                  className={cn(buttonVariants({ variant: "outline", size: "xs" }))}
+                >
+                  <span>Full page</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
                 {selectedPatient.mobileVerified && (
                   <StatusPill status="ACTIVE" label="Mobile verified" />
                 )}
