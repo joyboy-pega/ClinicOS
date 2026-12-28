@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ToggleField } from "@/components/ui/toggle-field";
 import { payload } from "./api-client";
 import { formField } from "./form-field";
 import type { Patient } from "./types";
@@ -49,12 +50,20 @@ export function PatientsPanel({
             {formField("Mobile", "mobile", "tel", false, undefined, { placeholder: "+919876543210", autoComplete: "tel" })}
             {formField("Email", "email", "email", false, undefined, { placeholder: "patient@example.com", autoComplete: "email" })}
             {formField("Date of birth", "dateOfBirth", "date", false, undefined, { autoComplete: "bday" })}
-            <label className="check-field">
-              <input name="allowSmsNotifications" type="checkbox" value="true" /> SMS reminders consent
-            </label>
-            <label className="check-field">
-              <input name="allowEmailNotifications" type="checkbox" value="true" /> Email notifications consent
-            </label>
+            <div className="apple-toggle-group">
+              <ToggleField
+                name="allowSmsNotifications"
+                value="true"
+                label="SMS reminders"
+                description="Appointment confirmations and updates"
+              />
+              <ToggleField
+                name="allowEmailNotifications"
+                value="true"
+                label="Email notifications"
+                description="Receipts and visit summaries"
+              />
+            </div>
             <Button type="submit" className="mt-2 w-full">Create patient record</Button>
           </form>
         </CardContent>
@@ -122,33 +131,26 @@ export function PatientsPanel({
                             );
                           }}
                         >
-                          <label className="check-field">
-                            <input
+                          <div className="apple-toggle-group">
+                            <ToggleField
                               name="allowEmailNotifications"
-                              type="checkbox"
                               value="true"
+                              label="Email"
                               defaultChecked={patient.allowEmailNotifications}
-                            />{" "}
-                            Email
-                          </label>
-                          <label className="check-field">
-                            <input
+                            />
+                            <ToggleField
                               name="allowSmsNotifications"
-                              type="checkbox"
                               value="true"
+                              label="SMS"
                               defaultChecked={patient.allowSmsNotifications}
-                            />{" "}
-                            SMS
-                          </label>
-                          <label className="check-field">
-                            <input
+                            />
+                            <ToggleField
                               name="allowWhatsAppNotifications"
-                              type="checkbox"
                               value="true"
+                              label="WhatsApp"
                               defaultChecked={patient.allowWhatsAppNotifications}
-                            />{" "}
-                            WhatsApp
-                          </label>
+                            />
+                          </div>
                           <Button variant="outline" size="xs" type="submit" className="mt-1">
                             Save preferences
                           </Button>
