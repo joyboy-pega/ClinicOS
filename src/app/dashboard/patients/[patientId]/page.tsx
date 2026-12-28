@@ -15,10 +15,11 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { StatusPill, formatStatusLabel } from "@/components/workspace/status-pill";
+import { StatusPill } from "@/components/workspace/status-pill";
 import { UserAvatar } from "@/components/workspace/user-avatar";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, isOrganizationWideRole } from "@/lib/rbac";
+import { formatStatusLabel } from "@/lib/status-format";
 import { getCurrentUser } from "@/lib/tenant";
 import { cn } from "@/lib/utils";
 import { fromMinorUnits, toMinorUnits } from "@/modules/billing/money";
