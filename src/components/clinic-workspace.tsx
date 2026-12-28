@@ -8,6 +8,7 @@ import { AttendancePanel } from "./workspace/attendance-panel";
 import { BillingPanel } from "./workspace/billing-panel";
 import { ConsultationsPanel } from "./workspace/consultations-panel";
 import { DocumentsPanel } from "./workspace/documents-panel";
+import { AlertIcon, CheckIcon, CloseIcon } from "./workspace/icons";
 import { OverviewPanel } from "./workspace/overview-panel";
 import { PatientsPanel } from "./workspace/patients-panel";
 import { SubscriptionPanel } from "./workspace/subscription-panel";
@@ -478,10 +479,50 @@ export function ClinicWorkspace({
           <p>{title.subtitle}</p>
         </div>
       </div>
-      {error && <p className="notice" role="alert">{error}</p>}
-      {notice && <p className="success-notice" role="status">{notice}</p>}
+      {error && (
+        <div className="notice" role="alert">
+          <span className="notice-content">
+            <AlertIcon />
+            <span>{error}</span>
+          </span>
+          <button
+            type="button"
+            className="notice-dismiss"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+      )}
+      {notice && (
+        <div className="success-notice" role="status">
+          <span className="notice-content">
+            <CheckIcon />
+            <span>{notice}</span>
+          </span>
+          <button
+            type="button"
+            className="notice-dismiss"
+            onClick={() => setNotice("")}
+            aria-label="Dismiss message"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+      )}
       {loading ? (
-        <section className="panel empty-state" aria-live="polite">Loading your clinic data…</section>
+        <div className="skeleton-grid" aria-live="polite" aria-busy="true">
+          <span className="visually-hidden">Loading clinic data…</span>
+          <div className="skeleton-block skeleton-hero" />
+          <div className="skeleton-row">
+            <div className="skeleton-block skeleton-stat" />
+            <div className="skeleton-block skeleton-stat" />
+            <div className="skeleton-block skeleton-stat" />
+            <div className="skeleton-block skeleton-stat" />
+          </div>
+          <div className="skeleton-block skeleton-panel" />
+        </div>
       ) : section === "patients" ? (
         <PatientsPanel
           base={base}
@@ -565,7 +606,9 @@ export function ClinicWorkspace({
       ) : (
         <OverviewPanel
           userName={userName}
+          branchId={branchId}
           branchName={branchName}
+          role={role}
           canSeeAppointments={canSeeAppointments}
           canSeeInvoices={canSeeInvoices}
           appointments={appointments}
@@ -576,31 +619,36 @@ export function ClinicWorkspace({
         />
       )}
       {duplicatePatient && (
-        <section className="confirm-banner" role="alert">
-          <p>Possible matching patient records were found. Confirm only if this is a separate patient.</p>
+        <section className="confirm-banner" role="alertdialog" aria-label="Possible duplicate patient records">
+          <p>
+            Possible matching patient records were found. Confirm only if this is a separate patient.
+          </p>
           {duplicateMatches.map((candidate) => (
             <p className="duplicate-match" key={candidate.id}>
-              {candidate.patientNumber} · {candidate.fullName}
+              <span className="code-chip">{candidate.patientNumber}</span>{" "}
+              {candidate.fullName}
               {candidate.mobile ? ` · ${candidate.mobile}` : ""}
             </p>
           ))}
-          <button
-            className="small-button"
-            type="button"
-            onClick={() => void createPatient({ ...duplicatePatient, branchId, confirmDuplicates: "true" })}
-          >
-            Create separate record
-          </button>
-          <button
-            className="small-button secondary-button"
-            type="button"
-            onClick={() => {
-              setDuplicatePatient(null);
-              setDuplicateMatches([]);
-            }}
-          >
-            Cancel
-          </button>
+          <div className="button-group" style={{ marginTop: 12 }}>
+            <button
+              className="small-button"
+              type="button"
+              onClick={() => void createPatient({ ...duplicatePatient, branchId, confirmDuplicates: "true" })}
+            >
+              Create separate record
+            </button>
+            <button
+              className="small-button secondary-button"
+              type="button"
+              onClick={() => {
+                setDuplicatePatient(null);
+                setDuplicateMatches([]);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
         </section>
       )}
     </div>
