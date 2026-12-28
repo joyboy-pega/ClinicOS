@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
   ArrowRightIcon,
   BillingIcon,
@@ -58,7 +61,7 @@ export function OverviewPanel({
 
   return (
     <>
-      <section className="welcome-card">
+      <Card className="welcome-card">
         <div>
           <p className="eyebrow">{branchName}</p>
           <h2>Good day, {userName.split(" ")[0]}.</h2>
@@ -68,7 +71,7 @@ export function OverviewPanel({
           <div className="welcome-actions">
             {canSeeAppointments && (
               <Link
-                className="hero-btn hero-btn-primary"
+                className={cn(buttonVariants({ variant: "default", size: "sm" }))}
                 href={`/dashboard?section=appointments${branchQuery}`}
               >
                 <PlusIcon />
@@ -77,7 +80,7 @@ export function OverviewPanel({
             )}
             {canCreatePatient && (
               <Link
-                className="hero-btn hero-btn-ghost"
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
                 href={`/dashboard?section=patients${branchQuery}`}
               >
                 <PatientsIcon />
@@ -86,7 +89,7 @@ export function OverviewPanel({
             )}
             {canSeeInvoices && (
               <Link
-                className="hero-btn hero-btn-ghost"
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
                 href={`/dashboard?section=billing${branchQuery}`}
               >
                 <BillingIcon />
@@ -98,7 +101,7 @@ export function OverviewPanel({
         <div className="welcome-meta">
           <span className="welcome-date-chip">{todayLabel}</span>
         </div>
-      </section>
+      </Card>
 
       <h2 className="section-title">Today at a glance</h2>
       <section className="stat-grid" aria-label="Clinic summary">
@@ -186,9 +189,9 @@ export function OverviewPanel({
       )}
 
       <div className="overview-split">
-        <section className="panel">
-          <div className="panel-header">
-            <h2 className="section-title">Schedule queue</h2>
+        <Card>
+          <CardHeader>
+            <CardTitle>Schedule queue</CardTitle>
             {canSeeAppointments && (
               <Link
                 className="panel-link"
@@ -198,63 +201,67 @@ export function OverviewPanel({
                 <ArrowRightIcon />
               </Link>
             )}
-          </div>
-          {appointments.length ? (
-            appointments.slice(0, 8).map((appointment) => (
-              <article className="schedule-row" key={appointment.id}>
-                <div className="schedule-left">
-                  <span className="schedule-time">
-                    {new Date(appointment.startsAt).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                  <div className="schedule-info">
-                    <strong>{appointment.patient.fullName}</strong>
-                    <span>
-                      {appointment.doctor.name}
-                      {appointment.doctor.specialization ? ` · ${appointment.doctor.specialization}` : ""}
+          </CardHeader>
+          <CardContent>
+            {appointments.length ? (
+              appointments.slice(0, 8).map((appointment) => (
+                <article className="schedule-row" key={appointment.id}>
+                  <div className="schedule-left">
+                    <span className="schedule-time">
+                      {new Date(appointment.startsAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
+                    <div className="schedule-info">
+                      <strong>{appointment.patient.fullName}</strong>
+                      <span>
+                        {appointment.doctor.name}
+                        {appointment.doctor.specialization ? ` · ${appointment.doctor.specialization}` : ""}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <StatusPill status={appointment.status} />
-              </article>
-            ))
-          ) : (
-            <div className="empty-state">
-              <strong>No upcoming visits</strong>
-              <span>Booked appointments at {branchName} will appear here.</span>
-            </div>
-          )}
-        </section>
+                  <StatusPill status={appointment.status} />
+                </article>
+              ))
+            ) : (
+              <div className="empty-state">
+                <strong>No upcoming visits</strong>
+                <span>Booked appointments at {branchName} will appear here.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-        <section className="panel">
-          <div className="panel-header">
-            <h2 className="section-title">Visit breakdown</h2>
-          </div>
-          {statusEntries.length ? (
-            <div className="status-bar-list">
-              {statusEntries.map(([status, count]) => {
-                const pct = totalStatusCount ? Math.round((count / totalStatusCount) * 100) : 0;
-                return (
-                  <div className="status-bar-row" key={status}>
-                    <div className="status-bar-meta">
-                      <span>{formatStatusLabel(status)}</span>
-                      <strong>
-                        {count} <span style={{ color: "var(--muted)", fontWeight: 400 }}>({pct}%)</span>
-                      </strong>
+        <Card>
+          <CardHeader>
+            <CardTitle>Visit breakdown</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {statusEntries.length ? (
+              <div className="status-bar-list">
+                {statusEntries.map(([status, count]) => {
+                  const pct = totalStatusCount ? Math.round((count / totalStatusCount) * 100) : 0;
+                  return (
+                    <div className="status-bar-row" key={status}>
+                      <div className="status-bar-meta">
+                        <span>{formatStatusLabel(status)}</span>
+                        <strong>
+                          {count} <span className="font-normal text-[#536664]">({pct}%)</span>
+                        </strong>
+                      </div>
+                      <div className="status-bar-track" aria-hidden="true">
+                        <div className="status-bar-fill" style={{ width: `${pct}%` }} />
+                      </div>
                     </div>
-                    <div className="status-bar-track" aria-hidden="true">
-                      <div className="status-bar-fill" style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="muted-copy">No appointment status metrics yet for this branch.</p>
-          )}
-        </section>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="muted-copy">No appointment status metrics yet for this branch.</p>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </>
   );
