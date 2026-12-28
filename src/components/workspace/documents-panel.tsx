@@ -59,7 +59,7 @@ export function DocumentsPanel({
       </section>
       <section className="panel">
         <h2 className="section-title">Patient documents</h2>
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Patient documents" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -88,7 +88,12 @@ export function DocumentsPanel({
             </tbody>
           </table>
         </div>
-        {!documents.length && <p className="muted-copy">No documents for the selected patient.</p>}
+        {!documents.length && (
+          <div className="empty-state">
+            <strong>No documents found</strong>
+            <span>Select a patient or upload a PDF, JPEG, or PNG above.</span>
+          </div>
+        )}
       </section>
     </>
   );
