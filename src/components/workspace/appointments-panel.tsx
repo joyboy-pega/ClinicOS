@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { localClinicTimeToIso, zonedDateParts } from "@/lib/branch-time";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { Input, Select } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { appointmentTransitions, payload } from "./api-client";
@@ -220,16 +221,16 @@ export function AppointmentsPanel({
                   ))}
                 </Select>
               </label>
-              <label className="field">
-                Date
-                <Input
+              <div className="field">
+                <span>Date</span>
+                <DatePickerInput
                   name="date"
-                  type="date"
                   required
                   value={draftDate}
-                  onChange={(event) => setDraftDate(event.target.value)}
+                  onChange={setDraftDate}
+                  ariaLabel="Appointment date"
                 />
-              </label>
+              </div>
               <label className="field">
                 Starts at
                 <Input
@@ -292,13 +293,13 @@ export function AppointmentsPanel({
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
-                  <input
-                    type="date"
-                    className="cal-date-input"
-                    aria-label="Select schedule date"
+                  <DatePickerInput
+                    compact
+                    align="right"
                     value={selectedDate}
-                    onChange={(event) => {
-                      if (event.target.value) setSelectedDate(event.target.value);
+                    ariaLabel="Select schedule date"
+                    onChange={(next) => {
+                      if (next) setSelectedDate(next);
                     }}
                   />
                   <button
