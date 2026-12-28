@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 import { payload } from "./api-client";
 import { formField } from "./form-field";
+import { StatusPill } from "./status-pill";
 import type { Doctor, Member, Person } from "./types";
 
 export function TeamPanel({
@@ -206,7 +207,7 @@ export function TeamPanel({
               <strong>{member.user.name}</strong>
               <span>{member.user.email}</span>
             </div>
-            <span className="status-pill">{member.role.replaceAll("_", " ")}</span>
+            <StatusPill status={member.role} />
           </article>
         ))}
       </section>
