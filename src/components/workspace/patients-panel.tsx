@@ -45,10 +45,10 @@ export function PatientsPanel({
               void onCreatePatient({ ...payload(event.currentTarget), branchId });
             }}
           >
-            {formField("Full name", "fullName", "text", true)}
-            {formField("Mobile", "mobile", "tel")}
-            {formField("Email", "email", "email")}
-            {formField("Date of birth", "dateOfBirth", "date")}
+            {formField("Full name", "fullName", "text", true, undefined, { placeholder: "e.g. Rohan Sharma", autoComplete: "name" })}
+            {formField("Mobile", "mobile", "tel", false, undefined, { placeholder: "+919876543210", autoComplete: "tel" })}
+            {formField("Email", "email", "email", false, undefined, { placeholder: "patient@example.com", autoComplete: "email" })}
+            {formField("Date of birth", "dateOfBirth", "date", false, undefined, { autoComplete: "bday" })}
             <label className="check-field">
               <input name="allowSmsNotifications" type="checkbox" value="true" /> SMS reminders consent
             </label>
