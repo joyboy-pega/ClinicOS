@@ -27,8 +27,8 @@ export default async function LoginPage() {
           <p className="eyebrow">Multi-branch clinic platform</p>
           <h1>Care runs better when everything works together.</h1>
           <p>
-            Keep appointments, clinical notes, billing, and staff operations
-            aligned in a calm, thoughtfully organized workspace.
+            Appointments, clinical notes, billing, and staff operations in one
+            clinic workspace.
           </p>
           <div className="story-points">
             {highlights.map((text) => (
