@@ -9,7 +9,6 @@ import {
   ClockIcon,
   PatientsIcon,
   PlusIcon,
-  PulseIcon,
   StethoscopeIcon,
   WalletIcon,
 } from "./icons";
@@ -64,8 +63,7 @@ export function OverviewPanel({
           <p className="eyebrow">{branchName}</p>
           <h2>Good day, {userName.split(" ")[0]}.</h2>
           <p>
-            Live operational snapshot for {branchName} — track visits, billing,
-            and clinical follow-through without switching tabs.
+            Summary of visits, active patients, billing, and staffing at {branchName}.
           </p>
           <div className="welcome-actions">
             {canSeeAppointments && (
@@ -99,9 +97,6 @@ export function OverviewPanel({
         </div>
         <div className="welcome-meta">
           <span className="welcome-date-chip">{todayLabel}</span>
-          <span className="welcome-symbol" aria-hidden="true">
-            <PulseIcon />
-          </span>
         </div>
       </section>
 
