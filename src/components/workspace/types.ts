@@ -4,6 +4,12 @@ export type Patient = {
   fullName: string;
   mobile: string | null;
   email: string | null;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  address?: string | null;
+  emergencyContact?: string | null;
+  mobileVerified?: boolean;
+  createdAt?: string;
   allowEmailNotifications: boolean;
   allowSmsNotifications: boolean;
   allowWhatsAppNotifications: boolean;
@@ -15,6 +21,8 @@ export type Appointment = {
   startsAt: string;
   endsAt: string;
   status: string;
+  reason?: string | null;
+  source?: string | null;
   patient: Patient;
   doctor: Doctor;
 };
