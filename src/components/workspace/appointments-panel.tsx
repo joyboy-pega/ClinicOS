@@ -573,15 +573,32 @@ export function AppointmentsPanel({
 
         {selectedAppointment && (
           <div className="cal-inspector" role="region" aria-label="Selected appointment details">
-            <div className="cal-inspector-info">
-              <strong>{selectedAppointment.patient.fullName}</strong>
-              <span className="code-chip">{selectedAppointment.patient.patientNumber}</span>
-              <span>{selectedAppointment.doctor.name}</span>
-              <span className="tabular-nums">
-                {formatLocalTime(selectedAppointment.startsAt, timezone)}–
-                {formatLocalTime(selectedAppointment.endsAt, timezone)}
-              </span>
-              <StatusPill status={selectedAppointment.status} />
+            <div className="grid gap-1">
+              <div className="cal-inspector-info">
+                <strong>{selectedAppointment.patient.fullName}</strong>
+                <span className="code-chip">{selectedAppointment.patient.patientNumber}</span>
+                <span>{selectedAppointment.doctor.name}</span>
+                <span className="tabular-nums">
+                  {new Date(selectedAppointment.startsAt).toLocaleDateString()} ·{" "}
+                  {formatLocalTime(selectedAppointment.startsAt, timezone)}–
+                  {formatLocalTime(selectedAppointment.endsAt, timezone)}
+                </span>
+                <StatusPill status={selectedAppointment.status} />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#536664]">
+                {selectedAppointment.patient.mobile && (
+                  <span className="tabular-nums">Phone: {selectedAppointment.patient.mobile}</span>
+                )}
+                {selectedAppointment.patient.email && (
+                  <span>Email: {selectedAppointment.patient.email}</span>
+                )}
+                {selectedAppointment.source && (
+                  <span>Source: {formatStatusLabel(selectedAppointment.source)}</span>
+                )}
+                {selectedAppointment.reason && (
+                  <span>Reason: {selectedAppointment.reason.replace(/^Seed:\s*/i, "")}</span>
+                )}
+              </div>
             </div>
             <div className="button-group">
               {(appointmentTransitions[selectedAppointment.status] ?? []).map((nextStatus) => (
