@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { Input, Select } from "@/components/ui/input";
 
 type BranchInfo = {
@@ -174,10 +175,17 @@ export function PublicBooking({ slug }: { slug: string }) {
                   ))}
                 </Select>
               </label>
-              <label className="field">
-                Date
-                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-              </label>
+              <div className="field">
+                <span>Date</span>
+                <DatePickerInput
+                  value={date}
+                  onChange={(next) => {
+                    if (next) setDate(next);
+                  }}
+                  ariaLabel="Appointment date"
+                  required
+                />
+              </div>
             </div>
             <div>
               <p className="mb-1.5 text-xs font-semibold text-[#324946]">Available slots</p>
