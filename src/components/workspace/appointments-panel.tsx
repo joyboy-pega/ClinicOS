@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { localClinicTimeToIso } from "@/lib/branch-time";
 import { appointmentTransitions, payload } from "./api-client";
 import { formField } from "./form-field";
+import { formatStatusLabel, StatusPill } from "./status-pill";
 import type { Appointment, Doctor, Patient } from "./types";
 
 export function AppointmentsPanel({
@@ -82,47 +83,79 @@ export function AppointmentsPanel({
         </form>
       </section>
       <section className="panel">
-        <h2 className="section-title">Upcoming appointments</h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Patient</th>
-                <th>Doctor</th>
-                <th>Status</th>
-                <th>Update</th>
-              </tr>
-            </thead>
-            <tbody>
-              {appointments.map((appointment) => (
-                <tr key={appointment.id}>
-                  <td>{new Date(appointment.startsAt).toLocaleString()}</td>
-                  <td>{appointment.patient.fullName}</td>
-                  <td>{appointment.doctor.name}</td>
-                  <td>
-                    <span className="status-pill">{appointment.status.replaceAll("_", " ")}</span>
-                  </td>
-                  <td>
-                    <select
-                      aria-label={`Update ${appointment.patient.fullName} appointment`}
-                      value=""
-                      onChange={(event) => void onUpdateStatus(appointment.id, event.target.value)}
-                    >
-                      <option value="" disabled>Change status</option>
-                      {(appointmentTransitions[appointment.status] ?? []).map((status) => (
-                        <option key={status} value={status}>
-                          {status.replaceAll("_", " ")}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="panel-header">
+          <h2 className="section-title">Upcoming appointments</h2>
+          <span className="muted-copy tabular-nums">{appointments.length} visits</span>
         </div>
-        {!appointments.length && <p className="muted-copy">No upcoming appointments.</p>}
+        {appointments.length ? (
+          <div className="table-wrap" role="region" aria-label="Upcoming appointments" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Status</th>
+                  <th>Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                {appointments.map((appointment) => {
+                  const transitions = appointmentTransitions[appointment.status] ?? [];
+                  return (
+                    <tr key={appointment.id}>
+                      <td className="tabular-nums">
+                        <strong>
+                          {new Date(appointment.startsAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </strong>
+                        <small>{new Date(appointment.startsAt).toLocaleDateString()}</small>
+                      </td>
+                      <td>
+                        <strong>{appointment.patient.fullName}</strong>
+                        <small><span className="code-chip">{appointment.patient.patientNumber}</span></small>
+                      </td>
+                      <td>
+                        <strong>{appointment.doctor.name}</strong>
+                        {appointment.doctor.specialization && (
+                          <small>{appointment.doctor.specialization}</small>
+                        )}
+                      </td>
+                      <td>
+                        <StatusPill status={appointment.status} />
+                      </td>
+                      <td>
+                        {transitions.length ? (
+                          <select
+                            aria-label={`Update ${appointment.patient.fullName} appointment`}
+                            value=""
+                            onChange={(event) => void onUpdateStatus(appointment.id, event.target.value)}
+                          >
+                            <option value="" disabled>Change status</option>
+                            {transitions.map((status) => (
+                              <option key={status} value={status}>
+                                {formatStatusLabel(status)}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="muted-copy">No actions</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-state">
+            <strong>No upcoming appointments</strong>
+            <span>Book a slot above to start populating this branch schedule.</span>
+          </div>
+        )}
       </section>
     </>
   );
