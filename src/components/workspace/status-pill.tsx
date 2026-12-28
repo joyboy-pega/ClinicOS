@@ -1,41 +1,7 @@
 "use client";
 
 import { Chip } from "@heroui/react";
-
-export type PillTone = "success" | "info" | "warning" | "danger" | "neutral";
-
-const statusToneMap: Record<string, PillTone> = {
-  COMPLETED: "success",
-  PAID: "success",
-  ACTIVE: "success",
-  APPROVED: "success",
-  FINALIZED: "success",
-  PRESENT: "success",
-  CHECKED_IN: "info",
-  IN_CONSULTATION: "info",
-  CONFIRMED: "info",
-  TRIAL: "info",
-  BOOKED: "neutral",
-  DRAFT: "warning",
-  PENDING: "warning",
-  PARTIALLY_PAID: "warning",
-  ISSUED: "warning",
-  PAST_DUE: "danger",
-  CANCELLED: "danger",
-  NO_SHOW: "danger",
-  REJECTED: "danger",
-  REFUNDED: "danger",
-  FAILED: "danger",
-  EXPIRED: "danger",
-  INACTIVE: "neutral",
-  NONE: "neutral",
-  OWNER: "info",
-  ORG_ADMIN: "info",
-  BRANCH_MANAGER: "neutral",
-  DOCTOR: "success",
-  RECEPTIONIST: "neutral",
-  ACCOUNTANT: "neutral",
-};
+import { formatStatusLabel, statusTone, type PillTone } from "@/lib/status-format";
 
 const heroColorMap: Record<PillTone, "success" | "accent" | "warning" | "danger" | "default"> = {
   success: "success",
@@ -45,16 +11,7 @@ const heroColorMap: Record<PillTone, "success" | "accent" | "warning" | "danger"
   neutral: "default",
 };
 
-export function statusTone(status: string): PillTone {
-  return statusToneMap[status.toUpperCase()] ?? "neutral";
-}
-
-export function formatStatusLabel(status: string) {
-  return status
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
+export { formatStatusLabel, statusTone, type PillTone };
 
 export function StatusPill({
   status,
