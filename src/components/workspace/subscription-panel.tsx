@@ -1,5 +1,7 @@
 "use client";
 
+import { ProgressBar } from "@heroui/react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BuildingIcon, StethoscopeIcon, TeamIcon } from "./icons";
 import { StatusPill } from "./status-pill";
 import type { Subscription, SubscriptionUsage } from "./types";
@@ -19,7 +21,7 @@ export function SubscriptionPanel({
 
   return (
     <>
-      <section className="welcome-card">
+      <Card className="welcome-card">
         <div>
           <p className="eyebrow">Current subscription</p>
           <h2>{subscription.plan.name}</h2>
@@ -34,7 +36,7 @@ export function SubscriptionPanel({
         <div className="welcome-meta">
           <StatusPill status={subscription.status} />
         </div>
-      </section>
+      </Card>
       <h2 className="section-title">Plan usage</h2>
       <section className="stat-grid stat-grid-3">
         {meters.map(({ label, used, limit, icon }) => {
@@ -46,37 +48,51 @@ export function SubscriptionPanel({
                 <span className="stat-card-icon">{icon}</span>
               </div>
               <strong>{used} / {limit}</strong>
-              <div className="usage-meter" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} usage`}>
-                <div className="usage-meter-fill" style={{ width: `${pct}%` }} />
-              </div>
+              <ProgressBar
+                aria-label={`${label} usage`}
+                value={pct}
+                color="accent"
+                size="sm"
+                className="mt-2"
+              >
+                <ProgressBar.Track className="h-1.5 bg-[#ebf1ef]">
+                  <ProgressBar.Fill className="bg-[#0b6b64]" />
+                </ProgressBar.Track>
+              </ProgressBar>
             </article>
           );
         })}
       </section>
-      <section className="panel subscription-invoices">
-        <h2 className="section-title">ClinicOS subscription invoices</h2>
-        <p className="muted-copy" style={{ marginBottom: 12 }}>
-          Separate from patient invoices and clinic payment records.
-        </p>
-        {subscription.invoices.map((invoice) => (
-          <article className="list-row" key={invoice.id}>
-            <div>
-              <strong className="mono">{invoice.invoiceNumber}</strong>
-              <span>Due {new Date(invoice.dueAt).toLocaleDateString()}</span>
-            </div>
-            <div className="button-group">
-              <strong className="tabular-nums">₹{invoice.amount}</strong>
-              <StatusPill status={invoice.status} />
-            </div>
-          </article>
-        ))}
-        {!subscription.invoices.length && (
-          <div className="empty-state">
-            <strong>No subscription invoices</strong>
-            <span>SaaS billing invoices will appear here when issued.</span>
+      <Card className="mt-3">
+        <CardHeader>
+          <div>
+            <CardTitle>ClinicOS subscription invoices</CardTitle>
+            <CardDescription className="mt-0.5">
+              Separate from patient invoices and clinic payment records.
+            </CardDescription>
           </div>
-        )}
-      </section>
+        </CardHeader>
+        <CardContent>
+          {subscription.invoices.map((invoice) => (
+            <article className="list-row" key={invoice.id}>
+              <div>
+                <strong className="mono">{invoice.invoiceNumber}</strong>
+                <span>Due {new Date(invoice.dueAt).toLocaleDateString()}</span>
+              </div>
+              <div className="button-group">
+                <strong className="tabular-nums">₹{invoice.amount}</strong>
+                <StatusPill status={invoice.status} />
+              </div>
+            </article>
+          ))}
+          {!subscription.invoices.length && (
+            <div className="empty-state">
+              <strong>No subscription invoices</strong>
+              <span>SaaS billing invoices will appear here when issued.</span>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </>
   );
 }
