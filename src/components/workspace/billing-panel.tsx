@@ -71,10 +71,10 @@ export function BillingPanel({
                 ))}
               </Select>
             </label>
-            {formField("Service", "description", "text", true)}
-            {formField("Amount (INR)", "unitPrice", "number", true)}
-            {formField("Discount (INR)", "discount", "number")}
-            {formField("Tax rate (%)", "taxRate", "number")}
+            {formField("Service", "description", "text", true, undefined, { placeholder: "e.g. General consultation" })}
+            {formField("Amount (INR)", "unitPrice", "number", true, undefined, { placeholder: "500.00", min: 0 })}
+            {formField("Discount (INR)", "discount", "number", false, undefined, { placeholder: "0.00", min: 0 })}
+            {formField("Tax rate (%)", "taxRate", "number", false, undefined, { placeholder: "0", min: 0, max: 100 })}
             <Button type="submit" className="self-end mb-1.5 w-full">Create invoice</Button>
           </form>
         </CardContent>
