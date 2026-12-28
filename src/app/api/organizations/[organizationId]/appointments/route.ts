@@ -67,7 +67,7 @@ export async function GET(request: Request, context: RouteContext) {
         startsAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
       },
       include: {
-        patient: { select: { id: true, patientNumber: true, fullName: true } },
+        patient: { select: { id: true, patientNumber: true, fullName: true, mobile: true, email: true } },
         doctor: { select: { id: true, name: true, specialization: true } },
         branch: { select: { id: true, name: true } },
       },
