@@ -8,7 +8,9 @@ import { AttendancePanel } from "./workspace/attendance-panel";
 import { BillingPanel } from "./workspace/billing-panel";
 import { ConsultationsPanel } from "./workspace/consultations-panel";
 import { DocumentsPanel } from "./workspace/documents-panel";
-import { AlertIcon, CheckIcon, CloseIcon } from "./workspace/icons";
+import { Skeleton } from "@heroui/react";
+import { Alert } from "./ui/alert";
+import { Button } from "./ui/button";
 import { OverviewPanel } from "./workspace/overview-panel";
 import { PatientsPanel } from "./workspace/patients-panel";
 import { SubscriptionPanel } from "./workspace/subscription-panel";
@@ -480,48 +482,38 @@ export function ClinicWorkspace({
         </div>
       </div>
       {error && (
-        <div className="notice" role="alert">
-          <span className="notice-content">
-            <AlertIcon />
-            <span>{error}</span>
-          </span>
-          <button
-            type="button"
-            className="notice-dismiss"
-            onClick={() => setError("")}
-            aria-label="Dismiss error"
-          >
-            <CloseIcon />
-          </button>
-        </div>
+        <Alert
+          variant="danger"
+          role="alert"
+          className="mb-3"
+          onDismiss={() => setError("")}
+          dismissLabel="Dismiss error"
+        >
+          {error}
+        </Alert>
       )}
       {notice && (
-        <div className="success-notice" role="status">
-          <span className="notice-content">
-            <CheckIcon />
-            <span>{notice}</span>
-          </span>
-          <button
-            type="button"
-            className="notice-dismiss"
-            onClick={() => setNotice("")}
-            aria-label="Dismiss message"
-          >
-            <CloseIcon />
-          </button>
-        </div>
+        <Alert
+          variant="success"
+          role="status"
+          className="mb-3"
+          onDismiss={() => setNotice("")}
+          dismissLabel="Dismiss message"
+        >
+          {notice}
+        </Alert>
       )}
       {loading ? (
         <div className="skeleton-grid" aria-live="polite" aria-busy="true">
           <span className="visually-hidden">Loading clinic data…</span>
-          <div className="skeleton-block skeleton-hero" />
+          <Skeleton animationType="pulse" className="h-28 w-full rounded-lg bg-[#ebf1ef]" />
           <div className="skeleton-row">
-            <div className="skeleton-block skeleton-stat" />
-            <div className="skeleton-block skeleton-stat" />
-            <div className="skeleton-block skeleton-stat" />
-            <div className="skeleton-block skeleton-stat" />
+            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
+            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
+            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
+            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
           </div>
-          <div className="skeleton-block skeleton-panel" />
+          <Skeleton animationType="pulse" className="h-44 w-full rounded-lg bg-[#ebf1ef]" />
         </div>
       ) : section === "patients" ? (
         <PatientsPanel
@@ -631,15 +623,16 @@ export function ClinicWorkspace({
             </p>
           ))}
           <div className="button-group" style={{ marginTop: 12 }}>
-            <button
-              className="small-button"
+            <Button
+              size="sm"
               type="button"
               onClick={() => void createPatient({ ...duplicatePatient, branchId, confirmDuplicates: "true" })}
             >
               Create separate record
-            </button>
-            <button
-              className="small-button secondary-button"
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
               type="button"
               onClick={() => {
                 setDuplicatePatient(null);
@@ -647,7 +640,7 @@ export function ClinicWorkspace({
               }}
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </section>
       )}
