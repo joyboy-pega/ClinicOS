@@ -1,10 +1,28 @@
-:root {
-  color-scheme: light;
+@import "@heroui/styles";
 
-  /* Typography */
-  --font-display-stack: var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --font-body-stack: var(--font-body), "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono-stack: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* HeroUI v3 theme mapping (flat clinical teal, zero gradients) */
+    --accent: #0b6b64;
+    --accent-foreground: #ffffff;
+    --background: #f3f6f5;
+    --foreground: #112220;
+    --surface: #ffffff;
+    --surface-foreground: #112220;
+    --default: #edf2f1;
+    --default-foreground: #324946;
+    --border: #dbe4e1;
+    --separator: #dbe4e1;
+    --focus: #0b6b64;
+    --radius: 0.375rem;
+    --skeleton-animation: pulse;
+
+    /* Typography */
+    --font-display-stack: var(--font-display), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-body-stack: var(--font-body), "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono-stack: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 
   /* Surfaces (60-30-10 clinical neutral + deep forest teal) */
   --bg-canvas: #f3f6f5;
@@ -124,6 +142,9 @@ a {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+}
+
+@layer components {
 
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
@@ -2033,4 +2054,5 @@ table select {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
 }
