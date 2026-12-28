@@ -68,7 +68,7 @@ export async function GET(request: Request, context: RouteContext) {
       },
       include: {
         patient: { select: { id: true, patientNumber: true, fullName: true } },
-        doctor: { select: { id: true, name: true } },
+        doctor: { select: { id: true, name: true, specialization: true } },
         branch: { select: { id: true, name: true } },
       },
       orderBy: { startsAt: "asc" },
