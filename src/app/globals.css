@@ -2408,6 +2408,286 @@ table select {
 }
 
 /* ============================================================================
+   Apple-style Themed Form Controls (flat clinical teal, zero gradients)
+   ============================================================================ */
+
+::selection {
+  background: var(--mint-strong);
+  color: var(--teal-deep);
+}
+
+.apple-control:user-invalid {
+  border-color: var(--danger-dot);
+  background-color: #fff6f5;
+}
+
+.apple-control:user-valid:not(:placeholder-shown):not([type="checkbox"]):not([type="file"]) {
+  border-color: #9ec8b7;
+}
+
+.apple-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%230b6b64' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 14px;
+}
+
+/* Custom date/time picker icon tint */
+.apple-control[type="date"]::-webkit-calendar-picker-indicator,
+.apple-control[type="time"]::-webkit-calendar-picker-indicator,
+.apple-control[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+  padding: 2px;
+  border-radius: 4px;
+  filter: hue-rotate(130deg) saturate(1.4);
+  transition: opacity 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.apple-control[type="date"]::-webkit-calendar-picker-indicator:hover,
+.apple-control[type="time"]::-webkit-calendar-picker-indicator:hover,
+.apple-control[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: var(--mint);
+}
+
+/* Remove ugly browser number spin arrows */
+.apple-control[type="number"]::-webkit-inner-spin-button,
+.apple-control[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.apple-control[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Custom search cancel icon */
+.apple-control[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+/* Custom file input well */
+.apple-file {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--bg-surface-subtle);
+  cursor: pointer;
+}
+
+.apple-file:hover {
+  border-color: var(--teal);
+  background: #f1f8f6;
+}
+
+.apple-file::file-selector-button {
+  margin-right: 10px;
+  padding: 4px 10px;
+  border: 1px solid #b6d8cf;
+  border-radius: 6px;
+  background: var(--mint);
+  color: var(--teal-dark);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+}
+
+.apple-file::file-selector-button:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+/* Custom Apple rounded-square checkbox */
+input[type="checkbox"]:not(.apple-switch-input) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+  border: 1.5px solid #b6c8c2;
+  border-radius: 5px;
+  background: var(--bg-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+
+input[type="checkbox"]:not(.apple-switch-input)::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  transform: scale(0);
+  transition: transform 110ms var(--ease-out);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.4 6.5 11.7 12.8 4.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+input[type="checkbox"]:not(.apple-switch-input):hover {
+  border-color: var(--teal);
+}
+
+input[type="checkbox"]:not(.apple-switch-input):checked {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+input[type="checkbox"]:not(.apple-switch-input):checked::before {
+  transform: scale(1);
+}
+
+input[type="checkbox"]:not(.apple-switch-input):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Apple Settings-style Toggle Switch */
+.apple-toggle-group {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
+  overflow: hidden;
+}
+
+.apple-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 11px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 120ms var(--ease-out);
+}
+
+.apple-toggle-row:last-child {
+  border-bottom: 0;
+}
+
+.apple-toggle-row:hover {
+  background: #eff5f3;
+}
+
+.apple-toggle-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.apple-toggle-label {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.apple-toggle-desc {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.apple-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.apple-switch-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.apple-switch-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 99px;
+  background: #cfdcd8;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.apple-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(17, 34, 32, 0.22);
+  transition: transform 150ms var(--ease-out);
+}
+
+.apple-switch-input:checked + .apple-switch-track {
+  background: var(--teal);
+}
+
+.apple-switch-input:checked + .apple-switch-track .apple-switch-thumb {
+  transform: translateX(14px);
+}
+
+.apple-switch-input:focus-visible + .apple-switch-track {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Apple-style Weekday Pill Chips */
+.weekday-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--bg-surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 130ms var(--ease-out), border-color 130ms var(--ease-out), color 130ms var(--ease-out);
+}
+
+.weekday-pill input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.weekday-pill:hover {
+  border-color: var(--teal);
+}
+
+.weekday-pill:has(input:checked) {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+.weekday-pill:has(input:focus-visible) {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
    Responsive Breakpoints (mobile nav stays visible!)
    ============================================================================ */
 
