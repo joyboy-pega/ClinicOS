@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { localClinicTimeToIso, zonedDateParts } from "@/lib/branch-time";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DatePickerInput } from "@/components/ui/date-picker";
 import { Input, Select } from "@/components/ui/input";
@@ -575,7 +577,12 @@ export function AppointmentsPanel({
           <div className="cal-inspector" role="region" aria-label="Selected appointment details">
             <div className="grid gap-1">
               <div className="cal-inspector-info">
-                <strong>{selectedAppointment.patient.fullName}</strong>
+                <Link
+                  href={`/dashboard/patients/${encodeURIComponent(selectedAppointment.patient.id)}?branchId=${encodeURIComponent(branchId)}`}
+                  className="font-bold text-[#112220] hover:text-[#0b6b64] hover:underline"
+                >
+                  {selectedAppointment.patient.fullName}
+                </Link>
                 <span className="code-chip">{selectedAppointment.patient.patientNumber}</span>
                 <span>{selectedAppointment.doctor.name}</span>
                 <span className="tabular-nums">
@@ -601,6 +608,13 @@ export function AppointmentsPanel({
               </div>
             </div>
             <div className="button-group">
+              <Link
+                href={`/dashboard/patients/${encodeURIComponent(selectedAppointment.patient.id)}?branchId=${encodeURIComponent(branchId)}`}
+                className={cn(buttonVariants({ variant: "outline", size: "xs" }))}
+              >
+                <span>Patient profile</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
               {(appointmentTransitions[selectedAppointment.status] ?? []).map((nextStatus) => (
                 <Button
                   key={nextStatus}
