@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 import { payload } from "./api-client";
 import { formField } from "./form-field";
+import { StatusPill } from "./status-pill";
 import type { Invoice, Patient, Payment } from "./types";
 
 export function BillingPanel({
@@ -71,50 +72,71 @@ export function BillingPanel({
         </form>
       </section>
       <section className="panel">
-        <h2 className="section-title">Invoices</h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Invoice</th>
-                <th>Patient</th>
-                <th>Total</th>
-                <th>Due</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((invoice) => (
-                <tr key={invoice.id}>
-                  <td>
-                    <strong>{invoice.invoiceNumber}</strong>
-                    <small>{invoice.status.replaceAll("_", " ")}</small>
-                  </td>
-                  <td>{invoice.patient.fullName}</td>
-                  <td>₹{invoice.total}</td>
-                  <td>₹{invoice.outstanding}</td>
-                  <td className="action-cell">
-                    {Number(invoice.outstanding) > 0 && (
-                      <>
-                        <button className="small-button" type="button" onClick={() => void onRecordPayment(invoice)}>
-                          Record cash
-                        </button>
-                        <button
-                          className="small-button secondary-button"
-                          type="button"
-                          onClick={() => void onStartCheckout(invoice)}
-                        >
-                          Online checkout
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="panel-header">
+          <h2 className="section-title">Invoices</h2>
+          <span className="muted-copy tabular-nums">{invoices.length} records</span>
         </div>
-        {!invoices.length && <p className="muted-copy">No invoices created yet.</p>}
+        {invoices.length ? (
+          <div className="table-wrap" role="region" aria-label="Invoices" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Patient</th>
+                  <th>Status</th>
+                  <th className="num-col">Total</th>
+                  <th className="num-col">Due</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoices.map((invoice) => (
+                  <tr key={invoice.id}>
+                    <td>
+                      <strong className="mono">{invoice.invoiceNumber}</strong>
+                    </td>
+                    <td>
+                      <strong>{invoice.patient.fullName}</strong>
+                      <small><span className="code-chip">{invoice.patient.patientNumber}</span></small>
+                    </td>
+                    <td>
+                      <StatusPill status={invoice.status} />
+                    </td>
+                    <td className="num-col">₹{invoice.total}</td>
+                    <td className="num-col">
+                      <strong style={{ color: Number(invoice.outstanding) > 0 ? "var(--warning-ink)" : "var(--success-ink)" }}>
+                        ₹{invoice.outstanding}
+                      </strong>
+                    </td>
+                    <td className="action-cell">
+                      {Number(invoice.outstanding) > 0 ? (
+                        <div className="button-group">
+                          <button className="small-button" type="button" onClick={() => void onRecordPayment(invoice)}>
+                            Record cash
+                          </button>
+                          <button
+                            className="small-button secondary-button"
+                            type="button"
+                            onClick={() => void onStartCheckout(invoice)}
+                          >
+                            Online checkout
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="muted-copy">Settled</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-state">
+            <strong>No invoices created yet</strong>
+            <span>Create an invoice above to record cash or Razorpay payments.</span>
+          </div>
+        )}
         {invoices.some((invoice) => invoice.refunds.some((refund) => refund.status === "PENDING")) && (
           <div className="refund-queue">
             <h3>Refund approvals</h3>
@@ -124,11 +146,13 @@ export function BillingPanel({
                 .map((refund) => (
                   <article className="list-row" key={refund.id}>
                     <div>
-                      <strong>{invoice.invoiceNumber} · ₹{refund.amount}</strong>
+                      <strong>
+                        <span className="code-chip">{invoice.invoiceNumber}</span> · ₹{refund.amount}
+                      </strong>
                       <span>{refund.reason}</span>
                     </div>
                     {["OWNER", "ORG_ADMIN"].includes(role) && (
-                      <div>
+                      <div className="button-group">
                         <button className="small-button" type="button" onClick={() => void onReviewRefund(refund.id, "APPROVE")}>
                           Approve
                         </button>
@@ -165,8 +189,8 @@ export function BillingPanel({
                     return remainingPaise > 0 ? (
                       <article className="list-row" key={payment.id}>
                         <div>
-                          <strong>
-                            {invoice.invoiceNumber} · ₹{(remainingPaise / 100).toFixed(2)} refundable
+                          <strong className="tabular-nums">
+                            <span className="code-chip">{invoice.invoiceNumber}</span> · ₹{(remainingPaise / 100).toFixed(2)} refundable
                           </strong>
                           <span>{payment.method.replaceAll("_", " ")}</span>
                         </div>
