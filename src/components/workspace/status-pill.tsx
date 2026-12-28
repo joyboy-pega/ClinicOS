@@ -31,7 +31,7 @@ export function StatusPill({
       className={`status-pill status-${resolvedTone}`}
     >
       <span className="status-dot" aria-hidden="true" />
-      <Chip.Label>{label ?? formatStatusLabel(status)}</Chip.Label>
+      <Chip.Label className="p-0 leading-none">{label ?? formatStatusLabel(status)}</Chip.Label>
     </Chip>
   );
 }
