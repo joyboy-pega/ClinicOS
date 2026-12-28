@@ -5,6 +5,7 @@ import { ClinicWorkspace } from "@/components/clinic-workspace";
 import { OnboardingForm } from "@/components/onboarding-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { BuildingIcon, NavIcon, PlusIcon } from "@/components/workspace/icons";
+import { UserAvatar } from "@/components/workspace/user-avatar";
 import { canAccessBranch } from "@/lib/rbac";
 import { getCurrentUser, getOrganizationMemberships } from "@/lib/tenant";
 
@@ -67,7 +68,6 @@ export default async function DashboardPage({
     accessibleBranches.find((candidate) => candidate.id === params.branchId) ??
     accessibleBranches[0];
   const branchQuery = branch ? `&branchId=${encodeURIComponent(branch.id)}` : "";
-  const initial = user.name.trim().charAt(0).toUpperCase() || "C";
 
   return (
     <div className="dashboard">
@@ -126,7 +126,7 @@ export default async function DashboardPage({
           />
           <div className="topbar-right">
             <div className="topbar-user">
-              <span className="avatar" aria-hidden="true">{initial}</span>
+              <UserAvatar name={user.name} />
               <span className="topbar-user-name">{user.name}</span>
             </div>
             <SignOutButton />
