@@ -8,10 +8,10 @@ import { AttendancePanel } from "./workspace/attendance-panel";
 import { BillingPanel } from "./workspace/billing-panel";
 import { ConsultationsPanel } from "./workspace/consultations-panel";
 import { DocumentsPanel } from "./workspace/documents-panel";
-import { Skeleton } from "@heroui/react";
 import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { OverviewPanel } from "./workspace/overview-panel";
+import { WorkspaceSkeleton } from "./workspace/workspace-skeleton";
 import { PatientsPanel } from "./workspace/patients-panel";
 import { SubscriptionPanel } from "./workspace/subscription-panel";
 import { TeamPanel } from "./workspace/team-panel";
@@ -504,17 +504,7 @@ export function ClinicWorkspace({
         </Alert>
       )}
       {loading ? (
-        <div className="skeleton-grid" aria-live="polite" aria-busy="true">
-          <span className="visually-hidden">Loading clinic data…</span>
-          <Skeleton animationType="pulse" className="h-28 w-full rounded-lg bg-[#ebf1ef]" />
-          <div className="skeleton-row">
-            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
-            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
-            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
-            <Skeleton animationType="pulse" className="h-20 w-full rounded-md bg-[#ebf1ef]" />
-          </div>
-          <Skeleton animationType="pulse" className="h-44 w-full rounded-lg bg-[#ebf1ef]" />
-        </div>
+        <WorkspaceSkeleton section={section} />
       ) : section === "patients" ? (
         <PatientsPanel
           base={base}
