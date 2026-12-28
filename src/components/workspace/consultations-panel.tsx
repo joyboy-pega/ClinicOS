@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { payload } from "./api-client";
 import { formField } from "./form-field";
+import { StatusPill } from "./status-pill";
 import type { Consultation, ConsultationTemplate, Doctor, FollowUpItem, Patient } from "./types";
 
 export function ConsultationsPanel({
@@ -143,9 +144,11 @@ export function ConsultationsPanel({
                   <strong>{followUp.patient.fullName}</strong>
                   <span>{followUp.doctor.name} · {followUp.diagnosis || "Follow-up visit"}</span>
                 </div>
-                <span className="status-pill">
-                  {new Date(followUp.followUpAt).toLocaleDateString()}
-                </span>
+                <StatusPill
+                  status="INFO"
+                  tone="info"
+                  label={new Date(followUp.followUpAt).toLocaleDateString()}
+                />
               </article>
             ))}
           </div>
@@ -164,7 +167,7 @@ export function ConsultationsPanel({
                     {item.followUpAt ? ` · Follow-up ${new Date(item.followUpAt).toLocaleDateString()}` : ""}
                   </span>
                 </div>
-                <span className="status-pill">{item.status}</span>
+                <StatusPill status={item.status} />
               </div>
               {item.status === "DRAFT" ? (
                 <>
