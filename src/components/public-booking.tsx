@@ -2,6 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Select } from "@/components/ui/input";
 
 type BranchInfo = {
   id: string;
@@ -116,123 +120,153 @@ export function PublicBooking({ slug }: { slug: string }) {
         allowEmailNotifications: Boolean(email),
       }),
     });
-    const data = (await res.json()) as { error?: string; appointment?: { startsAt: string } };
+    const data = (await res.json()) as { error?: string };
     if (!res.ok) return setError(data.error ?? "Booking failed.");
     setSelectedSlot(null);
     setNotice("Appointment booked! Manage your booking using the link below.");
   }
 
   return (
-    <main style={{ maxWidth: 640, margin: "40px auto", padding: "0 20px" }}>
+    <main className="mx-auto max-w-[620px] px-4 py-8">
       <p className="eyebrow">Online appointment booking</p>
-      <h1 style={{ margin: "0 0 8px" }}>{clinic?.name ?? "Book an appointment"}</h1>
-      <p className="muted-copy" style={{ marginBottom: 24 }}>
-        <Link href={`/book/${encodeURIComponent(slug)}/manage`} style={{ color: "var(--teal)", fontWeight: 600 }}>
+      <h1 className="m-0 mb-1 text-xl font-bold tracking-[-0.02em]">
+        {clinic?.name ?? "Book an appointment"}
+      </h1>
+      <p className="mb-4 text-xs text-[#536664]">
+        <Link
+          href={`/book/${encodeURIComponent(slug)}/manage`}
+          className="font-semibold text-[#0b6b64] hover:underline"
+        >
           Manage existing bookings →
         </Link>
       </p>
-      {error && <p className="notice" role="alert">{error}</p>}
-      {notice && <p className="success-notice" role="status">{notice}</p>}
+      {error && <Alert variant="danger" role="alert" className="mb-3">{error}</Alert>}
+      {notice && <Alert variant="success" role="status" className="mb-3">{notice}</Alert>}
       {clinic && (
-        <section className="panel">
-          <div className="module-form">
-            <label className="field">
-              Branch
-              <select
-                value={branchId}
-                onChange={(e) => {
-                  const next = clinic.branches.find((b) => b.id === e.target.value);
-                  setBranchId(e.target.value);
-                  setDoctorId(next?.doctors[0]?.id ?? "");
-                }}
-              >
-                {clinic.branches.map((b) => (
-                  <option key={b.id} value={b.id}>{b.name}</option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              Doctor
-              <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
-                {(branch?.doctors ?? []).map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}{d.specialization ? ` · ${d.specialization}` : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              Date
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </label>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <strong style={{ fontSize: 12, color: "var(--muted)" }}>Available slots</strong>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-              {slots.map((slot) => (
-                <button
-                  key={slot.startsAt}
-                  type="button"
-                  onClick={() => setSelectedSlot(slot)}
-                  className={
-                    selectedSlot?.startsAt === slot.startsAt
-                      ? "small-button"
-                      : "small-button secondary-button"
-                  }
-                >
-                  {slot.label}
-                </button>
-              ))}
-              {!slots.length && <p className="muted-copy">No available slots for this date.</p>}
-            </div>
-          </div>
-          {!verified ? (
-            <div className="module-form" style={{ marginTop: 20 }}>
+        <Card>
+          <CardHeader>
+            <CardTitle>Choose branch, doctor, and time</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="field">
-                Mobile number
-                <input
-                  type="tel"
-                  placeholder="+919876543210"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                />
+                Branch
+                <Select
+                  value={branchId}
+                  onChange={(e) => {
+                    const next = clinic.branches.find((b) => b.id === e.target.value);
+                    setBranchId(e.target.value);
+                    setDoctorId(next?.doctors[0]?.id ?? "");
+                  }}
+                >
+                  {clinic.branches.map((b) => (
+                    <option key={b.id} value={b.id}>{b.name}</option>
+                  ))}
+                </Select>
               </label>
-              {!otpSent ? (
-                <button className="primary-button" type="button" onClick={() => void sendOtp()}>
-                  Send verification code
-                </button>
-              ) : (
-                <>
+              <label className="field">
+                Doctor
+                <Select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
+                  {(branch?.doctors ?? []).map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}{d.specialization ? ` · ${d.specialization}` : ""}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="field">
+                Date
+                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </label>
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-[#324946]">Available slots</p>
+              <div className="flex flex-wrap gap-1.5">
+                {slots.map((slot) => (
+                  <Button
+                    key={slot.startsAt}
+                    type="button"
+                    size="xs"
+                    variant={selectedSlot?.startsAt === slot.startsAt ? "default" : "outline"}
+                    onClick={() => setSelectedSlot(slot)}
+                  >
+                    {slot.label}
+                  </Button>
+                ))}
+                {!slots.length && (
+                  <p className="muted-copy">No available slots for this date.</p>
+                )}
+              </div>
+            </div>
+            <div className="border-t border-[#dbe4e1] pt-3">
+              {!verified ? (
+                <div className="grid gap-2.5">
                   <label className="field">
-                    6-digit code
-                    <input
-                      maxLength={6}
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
+                    Mobile number
+                    <Input
+                      type="tel"
+                      placeholder="+919876543210"
+                      autoComplete="tel"
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value)}
                     />
                   </label>
-                  <button className="primary-button" type="button" onClick={() => void verifyOtp()}>
-                    Verify mobile
-                  </button>
-                </>
+                  {!otpSent ? (
+                    <Button type="button" onClick={() => void sendOtp()} className="w-full">
+                      Send verification code
+                    </Button>
+                  ) : (
+                    <>
+                      <label className="field">
+                        6-digit code
+                        <Input
+                          maxLength={6}
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          placeholder="000000"
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value)}
+                        />
+                      </label>
+                      <Button type="button" onClick={() => void verifyOtp()} className="w-full">
+                        Verify mobile
+                      </Button>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <form className="grid gap-2.5" onSubmit={(e) => void confirmBooking(e)}>
+                  <label className="field">
+                    <span>
+                      Full name
+                      <span aria-hidden="true" className="ml-0.5 text-[#cc4438]">*</span>
+                    </span>
+                    <Input
+                      required
+                      autoComplete="name"
+                      placeholder="Your full name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                    />
+                  </label>
+                  <label className="field">
+                    Email (optional)
+                    <Input
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </label>
+                  <Button type="submit" disabled={!selectedSlot} className="w-full">
+                    Confirm appointment
+                  </Button>
+                </form>
               )}
             </div>
-          ) : (
-            <form className="module-form" style={{ marginTop: 20 }} onSubmit={(e) => void confirmBooking(e)}>
-              <label className="field">
-                Full name
-                <input required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-              </label>
-              <label className="field">
-                Email (optional)
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </label>
-              <button className="primary-button" type="submit" disabled={!selectedSlot}>
-                Confirm appointment
-              </button>
-            </form>
-          )}
-        </section>
+          </CardContent>
+        </Card>
       )}
     </main>
   );
