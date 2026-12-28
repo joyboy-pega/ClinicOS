@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { DatePickerInput } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 
 export function formField(
@@ -21,16 +22,25 @@ export function formField(
           </span>
         )}
       </span>
-      <Input
-        name={name}
-        type={type}
-        required={required}
-        step={type === "number" ? "0.01" : undefined}
-        placeholder={options?.placeholder}
-        min={options?.min}
-        max={options?.max}
-        autoComplete={options?.autoComplete}
-      />
+      {type === "date" ? (
+        <DatePickerInput
+          name={name}
+          required={required}
+          placeholder={options?.placeholder ?? "Select date"}
+          ariaLabel={label}
+        />
+      ) : (
+        <Input
+          name={name}
+          type={type}
+          required={required}
+          step={type === "number" ? "0.01" : undefined}
+          placeholder={options?.placeholder}
+          min={options?.min}
+          max={options?.max}
+          autoComplete={options?.autoComplete}
+        />
+      )}
       {extra}
     </label>
   );
