@@ -214,7 +214,12 @@ export function OverviewPanel({
                       })}
                     </span>
                     <div className="schedule-info">
-                      <strong>{appointment.patient.fullName}</strong>
+                      <Link
+                        href={`/dashboard/patients/${encodeURIComponent(appointment.patient.id)}${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ""}`}
+                        className="block font-semibold text-[#112220] hover:text-[#0b6b64] hover:underline"
+                      >
+                        {appointment.patient.fullName}
+                      </Link>
                       <span>
                         {appointment.doctor.name}
                         {appointment.doctor.specialization ? ` · ${appointment.doctor.specialization}` : ""}
