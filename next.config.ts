@@ -21,7 +21,12 @@ const nextConfig: NextConfig = {
                   value: "max-age=63072000; includeSubDomains; preload",
                 },
               ]
-            : []),
+            : [
+                {
+                  key: "Cache-Control",
+                  value: "no-store, must-revalidate",
+                },
+              ]),
         ],
       },
     ];
